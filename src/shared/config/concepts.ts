@@ -40,7 +40,9 @@ export const CONCEPTS: Concept[] = [
     id: '04', slug: 'racing-dna',
     name: { el: 'Αγωνιστικό DNA', en: 'Racing DNA' },
     palette: ['#111111', '#252525', '#E10600', '#F2F2F2', '#8A8A8A'],
-    fonts: { display: '', text: '' }, descriptionEl: '', descriptionEn: '',
+    fonts: { display: 'Fira Sans Extra Condensed', text: 'Fira Sans' },
+    descriptionEl: 'Ενέργεια μηχανοκίνησης με διαγώνιες τομές, μεγάλα νούμερα προδιαγραφών και το κόκκινο ως σήμα δράσης: γκαράζ οχήματος, γρήγορη παραγγελία και καθαρές τιμές για συνεργεία.',
+    descriptionEn: 'Motorsport energy with diagonal cuts, giant spec numerals and red as the action signal: a vehicle garage, quick order and clear prices for workshops.',
   },
   {
     id: '05', slug: 'professional-supply-platform',

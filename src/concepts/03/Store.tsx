@@ -162,8 +162,8 @@ function Header() {
         <span><Truck size={16} aria-hidden /> {c('shippingStrip')}</span>
         <span className="promo-pickup"><MapPin size={16} aria-hidden /> {c('pickup')}</span>
         <div className="languages" role="group" aria-label={c('language')}>
-          <button type="button" lang="el" aria-label="Ελληνικά" aria-pressed={locale === 'el'} data-testid={TID.langEl} onClick={() => setLocale('el')}>EL</button>
-          <button type="button" lang="en" aria-label="English" aria-pressed={locale === 'en'} data-testid={TID.langEn} onClick={() => setLocale('en')}>EN</button>
+          <button type="button" lang="el" aria-label="EL Ελληνικά" aria-pressed={locale === 'el'} data-testid={TID.langEl} onClick={() => setLocale('el')}>EL</button>
+          <button type="button" lang="en" aria-label="EN English" aria-pressed={locale === 'en'} data-testid={TID.langEn} onClick={() => setLocale('en')}>EN</button>
         </div>
       </div></div>
       <div className="header-main"><div className="wrap header-inner">
@@ -172,8 +172,8 @@ function Header() {
         <div className="header-actions">
           <Link className="icon-btn" href={routes.favorites} aria-label={t('favorites')} data-testid={TID.wishlistLink}><Heart size={21} aria-hidden />{products.length > 0 && <span className="count">{products.length}</span>}</Link>
           <Link className="icon-btn" href={routes.account} aria-label={c('account')} data-testid={TID.accountLink}><UserRound size={21} aria-hidden /></Link>
-          <Link className="cart-link" href={routes.cart} aria-label={t('cart') + ' · ' + count} data-testid={TID.cartLink}>
-            <ShoppingCart size={21} aria-hidden /><span className="count" data-count={count} data-testid={TID.cartCount}>{count}</span>
+          <Link className="cart-link" href={routes.cart} data-testid={TID.cartLink}>
+            <ShoppingCart size={21} aria-hidden /><span className="sr-only">{t('cart')}</span><span className="count" data-count={count} data-testid={TID.cartCount}>{count}</span>
             <strong>{format(totals(items).subtotalCents)}</strong>
           </Link>
         </div>

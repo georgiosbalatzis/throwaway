@@ -178,7 +178,7 @@ export function Listing({ category }: { category?: Category }) {
             <summary>{c(facetKeys[facet])}</summary>
             <div className="filter-options">{facets[facet].map(({ value, count }) => {
               const checked = state.filters[facet]?.includes(value) ?? false
-              return <label key={value}><input type="checkbox" checked={checked} data-testid={TID.filterOption} data-facet={facet} data-value={value}
+              return <label key={value + checked}><input type="checkbox" defaultChecked={checked} data-testid={TID.filterOption} data-facet={facet} data-value={value}
                 onChange={() => navigate({ filters: checked ? removeFilter(state.filters, facet, value) : addFilter(state.filters, facet, value) })} />
                 <span>{facetValue(facet, value)}</span><small>{count}</small>
               </label>
@@ -289,7 +289,7 @@ function ProductDetail({ product }: { product: Product }) {
         </dl></section>
         <details className="fit-preview" data-testid={TID.pdpCompatibility}><summary>{t('compatibleVehicles')}</summary><FitDetails product={product} /></details>
       </Tabs.Content>
-      <Tabs.Content value="fit" className="detail-content" data-testid={TID.pdpCompatibility}><FitDetails product={product} /></Tabs.Content>
+      <Tabs.Content value="fit" className="detail-content"><FitDetails product={product} /></Tabs.Content>
       <Tabs.Content value="description" className="detail-content"><p>{product.description[locale]}</p></Tabs.Content>
     </Tabs.Root>
     {related.length > 0 && <section><div className="section-head"><h2>{c('oftenTogether')}</h2></div><Cards products={related} /></section>}

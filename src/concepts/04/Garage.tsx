@@ -17,11 +17,12 @@ export function vehicleLabel(vehicleId: string | null) {
 /** Make / model / engine selector shown as a spec plate. */
 export function GarageSelector({ onApplied, headingId }: { onApplied?: () => void; headingId?: string }) {
   const { t } = useT()
-  const { setVehicle } = useVehicle()
+  const { setVehicle, vehicleId } = useVehicle()
   const [makeId, setMakeId] = useState('')
   const [modelId, setModelId] = useState('')
   const [engineId, setEngineId] = useState('')
   const uid = useId()
+  const applied = Boolean(engineId && engineId === vehicleId)
   const make = VEHICLES.find((entry) => entry.id === makeId)
   const model = make?.models.find((entry) => entry.id === modelId)
 
@@ -53,10 +54,14 @@ export function GarageSelector({ onApplied, headingId }: { onApplied?: () => voi
           </select>
         </label>
       </div>
-      <button type="button" className="c4-btn c4-btn-red" data-testid={TID.vehicleApply} disabled={!engineId}
-        onClick={() => { setVehicle(engineId); onApplied?.() }}>
-        <span>{t('vehApply')}</span>
-      </button>
+      <div className="c4-plate-go">
+        <button type="button" className="c4-btn c4-btn-red" data-testid={TID.vehicleApply} disabled={!engineId}
+          aria-describedby={engineId ? undefined : `${uid}-hint`} onClick={() => { setVehicle(engineId); onApplied?.() }}>
+          <span>{t('vehApply')}</span>
+        </button>
+        {!engineId && <p className="c4-plate-hint" id={`${uid}-hint`}>{t('vehApplyHint')}</p>}
+        <span className="c4-vh" role="status">{applied ? t('vehicleSaved').replace('{vehicle}', [make?.name, model?.name, model?.engines.find((entry) => entry.id === engineId)?.label].join(' ')) : ''}</span>
+      </div>
     </div>
   )
 }

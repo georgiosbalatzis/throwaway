@@ -12,7 +12,7 @@ import { useT } from './hooks'
 const R = conceptRoutes('04')
 interface Option { id: string; label: string; sub: string; href: string; kind: string; image?: string; price?: string }
 
-export function SearchBox({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SearchBox({ open, onClose, onDismiss }: { open: boolean; onClose: () => void; onDismiss: () => void }) {
   const { t, locale } = useT()
   const router = useRouter()
   const pricing = usePricing()
@@ -25,10 +25,11 @@ export function SearchBox({ open, onClose }: { open: boolean; onClose: () => voi
 
   useEffect(() => { if (open) input.current?.focus() }, [open])
 
-  const options = useMemo<Option[]>(() => {
+  const suggestions = useMemo(() => query.trim().length >= 2 ? suggest(query.trim(), 4) : null, [query])
+  function getOptions(): Option[] {
     const trimmed = query.trim()
-    if (trimmed.length < 2) return []
-    const found = suggest(trimmed, 4)
+    if (!suggestions) return []
+    const found = suggestions
     const list: Option[] = []
     found.hints.forEach(() => list.push({ id: 'code', kind: 'code', label: `${t('sugCode')} «${trimmed}»`, sub: t('sugCodeSub'), href: R.search(trimmed) }))
     found.categories.slice(0, 3).forEach((category) => list.push({
@@ -41,10 +42,12 @@ export function SearchBox({ open, onClose }: { open: boolean; onClose: () => voi
     }))
     list.push({ id: 'all', kind: 'all', label: `${t('sugAll')} «${trimmed}»`, sub: '', href: R.search(trimmed) })
     return list
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, locale])
+  }
+  const options = getOptions()
 
   const expanded = showList && options.length > 0
+  const activeOption = useRef<HTMLDivElement>(null)
+  useEffect(() => { activeOption.current?.scrollIntoView({ block: 'nearest' }) }, [active, expanded])
   function go(href: string) {
     setShowList(false); setActive(-1); onClose()
     router.push(href)
@@ -52,33 +55,37 @@ export function SearchBox({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <form role="search" className={`c4-search${open ? ' is-open' : ''}`} aria-label={t('search')}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) { setShowList(false); setActive(-1) } }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return
+        if (expanded) { setShowList(false); setActive(-1) }
+        else if (open) onDismiss()
+      }}
       onSubmit={(event) => {
         event.preventDefault()
-        const chosen = options[active]
+        const chosen = expanded ? options[active] : undefined
         if (chosen) return go(chosen.href)
         if (query.trim()) go(R.search(query.trim()))
       }}>
       <label htmlFor={`${uid}-q`} className="c4-vh">{t('search')}</label>
       <Search aria-hidden="true" size={20} strokeWidth={2.5} className="c4-search-icon" />
       <input
-        ref={input} id={`${uid}-q`} type="text" data-testid={TID.searchInput} autoComplete="off" spellCheck={false}
-        role="combobox" aria-expanded={expanded} aria-controls={listId} aria-autocomplete="list"
+        ref={input} id={`${uid}-q`} type="text" name="q" data-testid={TID.searchInput} autoComplete="off" spellCheck={false}
+        role="combobox" aria-expanded={expanded} aria-controls={expanded ? listId : undefined} aria-autocomplete="list"
         aria-activedescendant={expanded && active >= 0 ? `${uid}-o${active}` : undefined}
         placeholder={t('searchPlaceholder')} value={query}
         onChange={(event) => { setQuery(event.target.value); setShowList(true); setActive(-1) }}
         onFocus={() => setShowList(true)}
-        onBlur={() => setTimeout(() => setShowList(false), 120)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && options.length) { event.preventDefault(); setShowList(true); setActive((active + 1) % options.length) }
-          else if (event.key === 'ArrowUp' && options.length) { event.preventDefault(); setActive((active - 1 + options.length) % options.length) }
-          else if (event.key === 'Escape') { if (expanded) setShowList(false); else onClose() }
+          else if (event.key === 'ArrowUp' && options.length) { event.preventDefault(); setActive(active <= 0 ? options.length - 1 : active - 1) }
         }}
       />
       <button type="submit" className="c4-search-go"><span>{t('searchGo')}</span></button>
       {expanded && (
         <div id={listId} role="listbox" aria-label={t('sugLabel')} data-testid={TID.searchSuggestions} className="c4-sug">
           {options.map((option, index) => (
-            <div key={option.id} id={`${uid}-o${index}`} role="option" aria-selected={index === active}
+            <div key={option.id} id={`${uid}-o${index}`} ref={index === active ? activeOption : undefined} role="option" aria-selected={index === active}
               data-testid={TID.searchSuggestion} data-kind={option.kind} className={`c4-sug-item${index === active ? ' is-active' : ''}`}
               onMouseDown={(event) => event.preventDefault()} onMouseEnter={() => setActive(index)} onClick={() => go(option.href)}>
               {option.image

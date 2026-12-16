@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { parseQuickOrder } from '@/shared/domain/quick-order'
+import type { Localized } from '@/shared/domain/types'
 import { COMMERCE } from '@/shared/i18n'
 import { useAuth, useCart, useOrders, usePricing, useSavedLists } from '@/shared/state'
 import { conceptRoutes, TID } from '@/shared/testing/contract'
@@ -20,7 +21,10 @@ export function QuickOrderView() {
   const lists = useSavedLists()
   const [text, setText] = useState('')
   const [parsed, setParsed] = useState<Parsed | null>(null)
-  const [done, setDone] = useState('')
+  const [feedback, setFeedback] = useState<{ list: Localized } | { count: number }>()
+  const done = feedback && ('list' in feedback
+    ? t('listAdded').replace('{name}', feedback.list[locale])
+    : t('qoAdded').replace('{n}', String(feedback.count)))
   const reasons = { unknown: t('qoUnknown'), quantity: t('qoQty'), stock: t('qoStock') }
 
   return (
@@ -31,11 +35,11 @@ export function QuickOrderView() {
         <div className="c4-qo-main">
           <div className="c4-field">
             <label htmlFor="c4-qo-in">{t('qoLabel')}</label>
-            <textarea id="c4-qo-in" rows={8} data-testid={TID.quickOrderInput} value={text} spellCheck={false} aria-describedby="c4-qo-help"
-              placeholder={'MT-10234 4\nVN-S530C3-5;2\n2100000000012 x3'} onChange={(event) => { setText(event.target.value); setDone('') }} />
+            <textarea id="c4-qo-in" name="order-lines" autoComplete="off" rows={8} data-testid={TID.quickOrderInput} value={text} spellCheck={false} aria-describedby="c4-qo-help"
+              placeholder={'MT-10234 4\nVN-S530C3-5;2\n2100000000012 x3'} onChange={(event) => { setText(event.target.value); setParsed(null); setFeedback(undefined) }} />
             <p className="c4-small" id="c4-qo-help">{t('qoHelp')}</p>
           </div>
-          <button type="button" className="c4-btn c4-btn-red" data-testid={TID.quickOrderParse} onClick={() => { setParsed(parseQuickOrder(text)); setDone('') }}>
+          <button type="button" className="c4-btn c4-btn-red" data-testid={TID.quickOrderParse} onClick={() => { setParsed(parseQuickOrder(text)); setFeedback(undefined) }}>
             <span>{t('qoParse')}</span>
           </button>
 
@@ -67,7 +71,7 @@ export function QuickOrderView() {
                     </tbody>
                   </table>
                   <button type="button" className="c4-btn c4-btn-red c4-btn-lg" data-testid={TID.quickOrderAddAll}
-                    onClick={() => { cart.merge(parsed.lines.map(({ sku, qty }) => ({ sku, qty }))); setDone(t('qoAdded').replace('{n}', String(parsed.lines.length))) }}>
+                    onClick={() => { cart.merge(parsed.lines.map(({ sku, qty }) => ({ sku, qty }))); setFeedback({ count: parsed.lines.length }) }}>
                     <span>{t('qoAddAll')}</span>
                   </button>
                 </>
@@ -87,7 +91,7 @@ export function QuickOrderView() {
                 {previousOrders.filter((order) => order.status !== 'cancelled').slice(0, 3).map((order) => (
                   <li key={order.id} className="c4-row">
                     <p><b>{order.id}</b></p>
-                    <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { const r = repeat(order); setDone(t('repeated').replace('{n}', String(r.lines.length))) }}><span>{t('repeat')}</span></button>
+                    <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { const r = repeat(order); setFeedback({ count: r.lines.length }) }}><span>{t('repeat')}</span></button>
                   </li>
                 ))}
               </ul>
@@ -96,7 +100,7 @@ export function QuickOrderView() {
                 {lists.lists.map((list) => (
                   <li key={list.id} className="c4-row">
                     <p><b>{list.name[locale]}</b></p>
-                    <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { lists.addToCart(list.id); setDone(t('listAdded').replace('{name}', list.name[locale])) }}><span>{t('addList')}</span></button>
+                    <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { lists.addToCart(list.id); setFeedback({ list: list.name }) }}><span>{t('addList')}</span></button>
                   </li>
                 ))}
               </ul>

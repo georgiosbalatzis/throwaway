@@ -117,11 +117,11 @@ export function CartView() {
                 <div className="c4-pit-main">
                   <p className="c4-card-brand">{item.product.brand}<span> · {item.product.manufacturerRef}</span></p>
                   <h2 className="c4-pit-title"><Link href={R.product(item.product.slug)}>{title}</Link></h2>
-                  <p className="c4-small">{stockText(item.product, locale)}{item.onRequest && item.leadTimeDays ? '' : ''}</p>
+                  <p className="c4-small">{stockText(item.product, locale)}</p>
                 </div>
                 <div className="c4-qty" role="group" aria-label={`${t('quantity')}: ${title}`}>
                   <button type="button" data-testid={TID.cartLineDec} aria-label={t('qtyDec')} onClick={() => cart.setQty(item.sku, item.qty - 1)}><Minus aria-hidden="true" size={18} /></button>
-                  <input type="number" min={1} max={max} inputMode="numeric" aria-label={`${t('quantity')}: ${title}`} data-testid={TID.cartLineQty} value={item.qty}
+                  <input type="number" name="quantity" min={1} max={max} inputMode="numeric" aria-label={`${t('quantity')}: ${title}`} data-testid={TID.cartLineQty} value={item.qty}
                     onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value) && value >= 1) cart.setQty(item.sku, Math.round(value)) }} />
                   <button type="button" data-testid={TID.cartLineInc} aria-label={t('qtyInc')} disabled={item.qty >= max} onClick={() => cart.setQty(item.sku, item.qty + 1)}><Plus aria-hidden="true" size={18} /></button>
                 </div>

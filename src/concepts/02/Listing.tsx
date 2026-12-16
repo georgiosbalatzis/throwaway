@@ -25,7 +25,10 @@ function ListingContent({ slug }: { slug?: string }) {
   const [filterOpen, setFilterOpen] = useState<'modal' | 'panel' | null>(null)
   const { vehicleId } = useVehicle()
   const pricing = usePricing()
-  const listing = parseListingQuery(params.toString())
+  const paramString = params.toString()
+  const [optimistic, setOptimistic] = useState<{ base: string; filters: ListingQuery['filters'] } | null>(null)
+  const parsed = parseListingQuery(paramString)
+  const listing = optimistic && optimistic.base === paramString ? { ...parsed, filters: optimistic.filters } : parsed
   const category = slug ? CATEGORY_BY_ID.get(slug) : undefined
   const root = slug ? routes.category(slug) : routes.search().split('?')[0]
   const source = slug
@@ -44,6 +47,7 @@ function ListingContent({ slug }: { slug?: string }) {
     return `${root}${next.size ? `?${next}` : (!slug ? '?q=' : '')}`
   }
   function update(patch: Partial<ListingQuery>) {
+    if (patch.filters) setOptimistic({ base: paramString, filters: patch.filters })
     window.history.pushState(null, '', withBase(url({ page: 1, ...patch })))
   }
   function label(facet: Facet, value: string) {

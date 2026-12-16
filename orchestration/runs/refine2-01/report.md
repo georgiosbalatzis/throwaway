@@ -1,0 +1,3 @@
+Removed both pre-existing side borders in [precision.css](/Users/giorgos/WebstormProjects/auto-parts-design-lab/.worktrees/p01/src/concepts/01/precision.css:428). The home tool strip retains its hairline frame. Exact-code suggestions retain their pale yellow fill and “Ακριβής κωδικός” heading, with the code column now aligned to the other results.
+
+No findings were suppressed or left standing. `git diff --check` passed. Browser verification remains blocked.

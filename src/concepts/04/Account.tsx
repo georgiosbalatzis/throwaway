@@ -86,6 +86,24 @@ export function AccountView() {
       <div className="c4-wrap c4-acc-body">
         <p role="status" className="c4-notice is-ok" hidden={!message}>{message} {message && <Link href={R.cart}>{t('viewCart')}</Link>}</p>
 
+        <section aria-labelledby="c4-gar-h" className="c4-block">
+          <h2 id="c4-gar-h" className="c4-h2">{t('garagePlates')}</h2>
+          {info ? (
+            <ul className="c4-plates">
+              <li className="c4-vplate is-current">
+                <span className="c4-vplate-k">{t('garage')}</span>
+                <b>{info.make} {info.model}</b>
+                <span>{info.engine} · {info.years[0]}–{info.years[1]}</span>
+              </li>
+            </ul>
+          ) : (
+            <div className="c4-plate-empty">
+              <p>{t('garagePlateEmpty')}</p>
+              <Link href={R.home} className="c4-btn c4-btn-ghost c4-btn-sm"><span>{t('garageHome')}</span></Link>
+            </div>
+          )}
+        </section>
+
         <section aria-labelledby="c4-ord-h" className="c4-block">
           <h2 id="c4-ord-h" className="c4-h2">{t('orders')}</h2>
           <ul className="c4-rows c4-board" data-testid={TID.accountOrders}>

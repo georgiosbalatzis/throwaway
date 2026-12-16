@@ -161,9 +161,10 @@ function ListingInner({ slug, searchMode }: { slug?: string; searchMode?: boolea
                 </label>
               </fieldset>
             )}
-            {facetOrder.map((facet) => {
-              const entries = facets[facet].filter((entry) => entry.count > 0 || (lq.filters[facet] ?? []).includes(entry.value))
-              if (entries.length === 0) return null
+            {facetOrder.map((facet) => ({ facet, entries: facets[facet].filter((entry) => entry.count > 0 || (lq.filters[facet] ?? []).includes(entry.value)) }))
+              .filter(({ entries }) => entries.length > 0)
+              .sort((a, b) => Number(a.entries.length === 1) - Number(b.entries.length === 1))
+              .map(({ facet, entries }) => {
               return (
                 <fieldset className="c4-fieldset" key={facet}>
                   <legend>{t(`facet_${facet}` as 'facet_brand')}</legend>

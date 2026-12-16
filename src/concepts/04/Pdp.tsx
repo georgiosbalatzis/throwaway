@@ -2,10 +2,9 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Heart, Minus, Plus, Truck } from 'lucide-react'
 import { CATEGORY_BY_ID } from '@/shared/data/categories'
-import { PRODUCT_BY_SKU } from '@/shared/data/catalog'
 import { useProductBySlug } from '@/shared/data/useProductBySlug'
 import { VEHICLES } from '@/shared/data/vehicles'
 import { maxQuantity } from '@/shared/domain/cart'
@@ -13,6 +12,7 @@ import { COMMERCE } from '@/shared/i18n'
 import { useAuth, useCart, usePricing, useVehicle, useWishlist } from '@/shared/state'
 import { conceptRoutes, TID } from '@/shared/testing/contract'
 import { Chevrons } from './Glyphs'
+import { complementsOf } from './complements'
 import { vehicleLabel } from './Garage'
 import { ProductCard } from './ProductCard'
 import { QuoteForm } from './QuoteForm'
@@ -59,6 +59,16 @@ export function Pdp({ slug }: { slug: string }) {
   const [image, setImage] = useState(0)
   const [quoteOpen, setQuoteOpen] = useState(false)
   const [added, setAdded] = useState(false)
+  const [buyVisible, setBuyVisible] = useState(true)
+  const addRef = useRef<HTMLDivElement>(null)
+  const productSku = product?.sku
+  useEffect(() => {
+    const node = addRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([entry]) => setBuyVisible(entry.isIntersecting), { threshold: 0 })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [productSku])
 
   if (!product) return <div className="c4-wrap c4-loading" role="status">…</div>
   const max = Math.max(1, maxQuantity(product))
@@ -72,7 +82,7 @@ export function Pdp({ slug }: { slug: string }) {
   const fits = vehicleId ? product.compatibility.includes(vehicleId) : null
   const vInfo = vehicleLabel(vehicleId)
   const clamp = (value: number) => Math.min(max, Math.max(1, Math.round(value) || 1))
-  const related = product.relatedSkus.flatMap((sku) => PRODUCT_BY_SKU.get(sku) ?? [])
+  const related = complementsOf(product)
   const compat = product.compatibility.map((id) => ({ id, info: vehicleLabel(id) })).filter((entry) => entry.info)
 
   return (
@@ -123,6 +133,7 @@ export function Pdp({ slug }: { slug: string }) {
                 </p>
               )}
 
+              <div ref={addRef}>
               {!unavailable ? (
                 <div className="c4-qtyrow">
                   <div className="c4-qty" role="group" aria-label={t('quantity')}>
@@ -142,6 +153,7 @@ export function Pdp({ slug }: { slug: string }) {
                   <Notify title={title} />
                 </div>
               )}
+              </div>
               <p className="c4-added" role="status">{added ? <>{t('added')} <Link href={R.cart}>{t('viewCart')}</Link></> : ''}</p>
 
               <div className="c4-buy-aux">
@@ -212,6 +224,14 @@ export function Pdp({ slug }: { slug: string }) {
           </section>
         )}
       </div>
+      {!unavailable && (
+        <div className={`c4-sticky-buy${buyVisible ? '' : ' is-on'}`} inert={buyVisible}>
+          <p className="c4-sticky-price"><b>{pricing.format(unit)}</b><span>{pricing.context.vatMode === 'incl' ? COMMERCE.vatIncl[locale] : COMMERCE.vatExcl[locale]}</span></p>
+          <button type="button" className="c4-btn c4-btn-red" onClick={() => { cart.add(product.sku, qty); setAdded(true); setTimeout(() => setAdded(false), 2400) }}>
+            <span>{added ? t('addedShort') : COMMERCE.addToCart[locale]}</span>
+          </button>
+        </div>
+      )}
     </div>
   )
 }

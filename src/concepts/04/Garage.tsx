@@ -53,10 +53,13 @@ export function GarageSelector({ onApplied, headingId }: { onApplied?: () => voi
           </select>
         </label>
       </div>
-      <button type="button" className="c4-btn c4-btn-red" data-testid={TID.vehicleApply} disabled={!engineId}
-        onClick={() => { setVehicle(engineId); onApplied?.() }}>
-        <span>{t('vehApply')}</span>
-      </button>
+      <div className="c4-plate-go">
+        <button type="button" className="c4-btn c4-btn-red" data-testid={TID.vehicleApply} disabled={!engineId}
+          aria-describedby={engineId ? undefined : `${uid}-hint`} onClick={() => { setVehicle(engineId); onApplied?.() }}>
+          <span>{t('vehApply')}</span>
+        </button>
+        {!engineId && <p className="c4-plate-hint" id={`${uid}-hint`}>{t('vehApplyHint')}</p>}
+      </div>
     </div>
   )
 }

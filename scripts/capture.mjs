@@ -188,7 +188,7 @@ async function captureConcepts(browser) {
 /** Crop the first visible headline of the home page as the typography sample. */
 async function captureTypeSample(page, id) {
   try {
-    const box = await page.evaluate(() => {
+    const sample = await page.evaluateHandle(() => {
       const maxHeight = 220
       for (const heading of document.querySelectorAll('h1, h2')) {
         const rect = heading.getBoundingClientRect()
@@ -213,20 +213,69 @@ async function captureTypeSample(page, id) {
         while (keep < lines.length && keep < 3 && lines[keep].bottom - lines[0].top <= maxHeight - 16) keep++
         const used = lines.slice(0, keep)
         const top = used[0].top
-        let bottom = used[keep - 1].bottom + 6
-        if (lines[keep]) bottom = Math.min(bottom, Math.max(used[keep - 1].bottom, (used[keep - 1].bottom + lines[keep].top) / 2))
+        const bottom = used[keep - 1].bottom + 6
         const left = Math.min(...used.map((l) => l.left))
         const right = Math.max(...used.map((l) => l.right))
-        return { x: left, y: top, width: right - left, height: bottom - top, viewport: innerWidth }
+        const box = { x: left, y: top, width: right - left, height: bottom - top, viewport: innerWidth }
+        const wrappers = []
+        let splitHead
+        let splitTail
+        const nextLine = lines[keep]
+        if (nextLine) {
+          const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+          const nodes = []
+          while (walker.nextNode()) nodes.push(walker.currentNode)
+          let hide = false
+          for (const node of nodes) {
+            let tail = node
+            if (!hide) {
+              for (let offset = 0; offset < node.length; offset++) {
+                range.setStart(node, offset)
+                range.setEnd(node, offset + 1)
+                hide = Array.from(range.getClientRects()).some((r) => r.width > 0 && r.top >= nextLine.top)
+                if (!hide) continue
+                if (offset > 0) {
+                  splitHead = node
+                  splitTail = tail = node.splitText(offset)
+                }
+                break
+              }
+            }
+            if (!hide || !tail.length) continue
+            const span = document.createElement('span')
+            span.style.setProperty('color', 'transparent', 'important')
+            span.style.setProperty('-webkit-text-fill-color', 'transparent', 'important')
+            tail.before(span)
+            span.append(tail)
+            wrappers.push(span)
+          }
+        }
+        return {
+          box,
+          restore() {
+            for (const span of wrappers) span.replaceWith(span.firstChild)
+            if (splitHead) {
+              splitHead.appendData(splitTail.data)
+              splitTail.remove()
+            }
+          },
+        }
       }
       return null
     })
-    if (!box) return record({ status: 'skipped', target: `${id}/type-sample`, note: 'no visible headline' })
-    const pad = 16
-    const x = Math.max(0, box.x - pad)
-    const y = Math.max(0, box.y - pad)
-    const clip = { x, y, width: Math.min(box.viewport - x, box.width + pad * 2), height: box.height + (box.y - y) }
-    const png = await page.screenshot({ clip })
+    let png
+    try {
+      const box = await sample.evaluate((value) => value?.box)
+      if (!box) return record({ status: 'skipped', target: `${id}/type-sample`, note: 'no visible headline' })
+      const pad = 16
+      const x = Math.max(0, box.x - pad)
+      const y = Math.max(0, box.y - pad)
+      const clip = { x, y, width: Math.min(box.viewport - x, box.width + pad * 2), height: box.height + (box.y - y) }
+      png = await page.screenshot({ clip })
+    } finally {
+      await sample.evaluate((value) => value?.restore())
+      await sample.dispose()
+    }
     await toWebp(page, png, join(previews, `${id}-type.webp`), 90)
     record({ status: 'ok', target: `${id}/type-sample` })
   } catch (error) {

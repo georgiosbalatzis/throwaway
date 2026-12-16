@@ -82,24 +82,27 @@ function Detail({ product }: { product: Product }) {
     </header>
     <div className="detail-grid">
       <Gallery product={product} />
-      <Specs product={product} />
       <section className="order-box" aria-label={c('orderSheet')}>
         <div className="order-box-title"><h2>{c('orderSheet')}</h2><code>{product.manufacturerRef}</code></div>
         {vehicleId && <p className="fit-verdict">{c(fit ? 'fit' : 'noFit')}</p>}
         <Stock product={product} detail />
         <p className="delivery-estimate">{product.deliveryEstimate[locale]}</p>
-        <div className="pdp-price"><strong className="money" data-testid={TID.pdpPrice} data-cents={price}>{pricing.format(price)}</strong><span>{t(pricing.context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</span></div>
         {pricing.context.audience === 'pro' && product.quantityBreaks.length > 0 && <div className="tiers"><h3>{c('tiers')}</h3><dl className="spec-table">
           {product.quantityBreaks.map(({ minQty }) => <div key={minQty}><dt>{minQty}+ {t('unit')}</dt><dd>{pricing.format(pricing.unitPrice(product, minQty))}</dd></div>)}
         </dl></div>}
-        {product.stock.status === 'out_of_stock' ? <button className="btn btn-primary" type="button" data-testid={TID.pdpNotify} onClick={() => report(c('notified'))}><Bell size={18} />{c('notify')}</button>
-          : <div className="pdp-buy">
-            <Quantity value={qty} max={left} onChange={setQuantity} kind="pdp" />
-            <button type="button" className="btn btn-primary" data-testid={TID.pdpAddToCart} disabled={left < 1} onClick={() => add(product.sku, qty)}><ShoppingCart size={18} />{t('addToCart')}</button>
-            {left < 1 && <small>{c('limit')}</small>}
-          </div>}
-        <Feedback {...feedback} />
-        {feedback.text === c('added') && <ButtonLink href={routes.cart}>{t('cart')} <ArrowRight size={17} /></ButtonLink>}
+        <div className="purchase-rail">
+          <div className="pdp-price"><strong className="money" data-testid={TID.pdpPrice} data-cents={price}>{pricing.format(price)}</strong><span>{t(pricing.context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</span></div>
+          {product.stock.status === 'out_of_stock' ? <button className="btn btn-primary" type="button" data-testid={TID.pdpNotify} onClick={() => report('notified')}><Bell size={18} aria-hidden="true" />{c('notify')}</button>
+            : <div className="pdp-buy">
+              <Quantity value={qty} max={left} onChange={setQuantity} kind="pdp" />
+              <button type="button" className="btn btn-primary" data-testid={TID.pdpAddToCart} disabled={left < 1} onClick={() => add(product.sku, qty)}><ShoppingCart size={18} aria-hidden="true" />{t('addToCart')}</button>
+            </div>}
+          <div className="purchase-status">
+            {left < 1 && product.stock.status !== 'out_of_stock' && <small>{c('limit')}</small>}
+            <Feedback {...feedback} />
+            {feedback.text === c('added') && <ButtonLink href={routes.cart}>{t('cart')} <ArrowRight size={17} aria-hidden="true" /></ButtonLink>}
+          </div>
+        </div>
         <div className="detail-actions">
           <button type="button" className="btn" aria-pressed={favored} data-testid={TID.pdpWishlist} onClick={() => favorites.toggle(product.sku)}><Heart size={17} fill={favored ? 'currentColor' : 'none'} />{c(favored ? 'favoriteRemove' : 'favoriteAdd')}</button>
           <Dialog title={t('requestQuote')} trigger={(open, id) => <button type="button" className="btn" aria-controls={id} aria-haspopup="dialog" data-testid={TID.pdpQuote} onClick={open}>{t('requestQuote')}</button>}>
@@ -113,6 +116,7 @@ function Detail({ product }: { product: Product }) {
           </Dialog>
         </div>
       </section>
+      <Specs product={product} />
       <section className="compatibility" data-testid={TID.pdpCompatibility}>
         <h2>{t('compatibleVehicles')}</h2><p>{COMPATIBILITY_NOTICE[locale]}</p>
         {applications.length > 0 ? <ul>{applications.map(({ make, model, label, years, engineId }) => <li key={engineId} data-matched={engineId === vehicleId}><b>{make} {model}</b> {label} · {years.join('–')}</li>)}</ul> : <p>{c('noFitData')}</p>}

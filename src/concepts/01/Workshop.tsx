@@ -33,7 +33,7 @@ export function Account() {
   const account = auth.account
   function reportMerge(lines: CartLine[]) {
     const added = cartCount(cartReducer(cart.cart, { type: 'merge', lines })) - cart.count
-    report(`${c('addedQty')} · ${added}${added < cartCount(lines) ? ` · ${c('limited')}` : ''}`)
+    report((copy) => `${copy('addedQty')} · ${added}${added < cartCount(lines) ? ` · ${copy('limited')}` : ''}`)
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -41,7 +41,7 @@ export function Account() {
     if (!name || !cart.cart.length) return
     lists.save({ id: crypto.randomUUID(), name: { el: name, en: name }, lines: cart.cart })
     event.currentTarget.reset()
-    report(c('listSaved'))
+    report('listSaved')
   }
   const allOrders = [...orders.orders, ...orders.previousOrders]
   const ordersTotal = allOrders.filter(({ status }) => status !== 'cancelled').reduce((sum, order) => sum + order.totalCents, 0)
@@ -125,7 +125,7 @@ export function Account() {
         <tbody>{lists.lists.map((list) => <tr key={list.id} data-testid={TID.savedList}>
           <th scope="row"><h3>{list.name[locale]}</h3></th>
           <td><ul className="code-list">{list.lines.map(({ sku, qty }) => <li key={sku}><code>{sku}</code> × {qty}</li>)}</ul></td>
-          <td className="act"><button className="btn" type="button" onClick={() => { lists.addToCart(list.id); reportMerge(list.lines) }}>{c('addList')}</button><button className="text-button" type="button" onClick={() => { lists.remove(list.id); report(c('listRemoved')) }}>{t('remove')}</button></td>
+          <td className="act"><button className="btn" type="button" onClick={() => { lists.addToCart(list.id); reportMerge(list.lines) }}>{c('addList')}</button><button className="text-button" type="button" onClick={() => { lists.remove(list.id); report('listRemoved') }}>{t('remove')}</button></td>
         </tr>)}</tbody>
       </table></div>
     </section>}
@@ -188,7 +188,7 @@ export function QuickOrder() {
     setRows((current) => current.map((row) => row.id === id ? { ...row, ...patch } : row))
     setAdded(false)
     setEmpty(false)
-    report('')
+    report()
   }
   function fill(source: string) {
     const lines = splitLines(source)
@@ -196,7 +196,7 @@ export function QuickOrder() {
     if (!lines.length) return
     setRows((current) => [...current.filter((row) => row.code.trim()), ...lines.map((line) => ({ id: counter.current++, ...line, touched: true })), blank()])
     setAdded(false)
-    report('')
+    report()
   }
   function move(event: KeyboardEvent<HTMLInputElement>, index: number, column: 'code' | 'qty') {
     if (event.key !== 'Enter') return
@@ -229,13 +229,15 @@ export function QuickOrder() {
         </tr></thead>
         <tbody>{checked.map(({ row, product, issue, max }, index) => <tr key={row.id} data-testid={product && !issue ? TID.quickOrderLine : undefined} data-sku={product && !issue ? product.sku : undefined} data-state={issue ? 'error' : product ? 'ok' : 'empty'}>
           <td className="no">{String(index + 1).padStart(2, '0')}</td>
-          <td><input className="cell code-cell" data-cell={`${index}-code`} aria-label={`${c('code')} · ${index + 1}`} value={row.code} autoComplete="off" spellCheck={false}
+          <td><input className="cell code-cell" name={`code-${row.id}`} data-cell={`${index}-code`} aria-label={`${c('code')} · ${index + 1}`} value={row.code} autoComplete="off" spellCheck={false}
+            aria-invalid={row.touched && (issue === 'unknown' || issue === 'stock') || undefined} aria-describedby={row.touched && issue && issue !== 'quantity' ? `c01-row-error-${row.id}` : undefined}
             onChange={(event) => edit(row.id, { code: event.target.value })} onBlur={() => row.code.trim() && !row.touched && edit(row.id, { touched: true })}
             onKeyDown={(event) => move(event, index, 'code')} onPaste={paste} /></td>
           <td className="desc">{product ? <><Link href={routes.product(product.slug)}>{product.title[locale]}</Link><span className="desc-meta"><code>{product.manufacturerRef}</code><Stock product={product} /></span></> : <span className="placeholder" aria-hidden="true">—</span>}
-            {issue && row.touched && <span className="field-error" data-testid={TID.quickOrderError}>{row.code.trim()} · {c(reasons[issue])}{max ? ` (≤ ${max})` : ''}</span>}
+            {issue && row.touched && <span className="field-error" id={`c01-row-error-${row.id}`} data-testid={TID.quickOrderError}>{row.code.trim()} · {c(reasons[issue])}{max ? ` (≤ ${max})` : ''}</span>}
           </td>
-          <td><input className="cell qty-cell" type="number" min={1} max={product ? Math.max(1, maxQuantity(product)) : MAX_CART_QTY} inputMode="numeric" data-cell={`${index}-qty`} aria-label={`${t('quantity')} · ${index + 1}`}
+          <td><input className="cell qty-cell" name={`qty-${row.id}`} type="number" min={1} max={product ? Math.max(1, maxQuantity(product)) : MAX_CART_QTY} inputMode="numeric" data-cell={`${index}-qty`} aria-label={`${t('quantity')} · ${index + 1}`}
+            aria-invalid={row.touched && issue === 'quantity' || undefined} aria-describedby={row.touched && issue === 'quantity' ? `c01-row-error-${row.id}` : undefined}
             placeholder={product ? '1' : ''} value={row.qty} onChange={(event) => edit(row.id, { qty: event.target.value })} onBlur={() => row.code.trim() && !row.touched && edit(row.id, { touched: true })} onKeyDown={(event) => move(event, index, 'qty')} /></td>
           <td className="pack">{product?.packaging[locale]}</td>
           <td className="num money">{product && !issue ? pricing.format(pricing.linePrice(product, checked[index].qty).displayedCents) : ''}</td>
@@ -257,7 +259,9 @@ export function QuickOrder() {
           }))
           cart.merge(lines)
           setAdded(true)
-          report(`${c('addedQty')} · ${cartCount(lines)}${cartCount(lines) < valid.reduce((sum, { qty }) => sum + qty, 0) ? ` · ${c('limited')}` : ''}`)
+          const added = cartCount(lines)
+          const limited = added < valid.reduce((sum, { qty }) => sum + qty, 0)
+          report((copy) => `${copy('addedQty')} · ${added}${limited ? ` · ${copy('limited')}` : ''}`)
         }}>{c('addAll')}</button>
         {added && <ButtonLink href={routes.cart}>{t('cart')} <ArrowRight size={17} /></ButtonLink>}
       </div>

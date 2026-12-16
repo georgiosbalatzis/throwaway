@@ -35,7 +35,7 @@ Ledger rows, spec tables, tiered quantity pricing, cross-reference codes, compat
 Simulated pro login switches to the steel banner, ex-VAT prices with a VAT toggle, tier pricing, quick order (paste), repeat order, saved lists, sample invoices marked ΔΕΙΓΜΑ, quote requests.
 
 ## Mobile
-Single column, 44px touch targets, collapsible filters, stacked ledger rows, no horizontal overflow checked at 360–1920px.
+Single-column content on phones, stacked ledger rows, a filter sheet and a fixed product order bar below the desktop breakpoint.
 
 ## Strengths
 Very fast for known-part buying; strong B2B feel; distinct from the other concepts.
@@ -52,3 +52,15 @@ Less emotional and image-driven than the retail-oriented concepts; dense ledgers
 - Cart: delivery is a method/estimate/cost sheet under the order lines; totals ends in a graphite payable band; fixed stepper tracks (D9).
 - Search suggestions: grouped index sheet with code column, category, price, exact-code highlight.
 - Mono is limited to codes; prices and counts use the condensed face with tabular numerals.
+
+## Pass 2 refinement (interaction, responsive, accessibility, polish)
+
+- The product order bar stays at the bottom of the viewport below 900px. It uses the same price, quantity, add-to-cart and notify controls as the desktop order sheet. Cart confirmation and quantity-limit feedback appear alongside the controls.
+- Mobile filters open in a native modal sheet. Facets update the listing as they change. The results button shows the current count and closes the sheet. Single-value facets follow multi-value facets on both layouts.
+- Cart steppers use fixed-width tracks. Listing spec labels have a 12px minimum, dependent vehicle selects explain which selection comes first, and footer contact details use label–value pairs.
+- The mobile menu and dialogs close on Escape and restore focus. The search listbox brings the active result into view during arrow navigation. Order form errors identify their fields, and checkout and cart feedback are localized.
+- The PDP has no recommendation section. Availability uses a text label and a shape for each stock state.
+
+## Pass 2 QA
+
+- Stacked product ledger rows below 1200px on both the home and listing pages, giving product names and labelled specifications room to wrap naturally. Specification cells now wrap as a group without splitting Greek words on narrow screens.

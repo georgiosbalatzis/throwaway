@@ -99,7 +99,10 @@ export function Cart() {
 }
 
 const contactFields = ['firstName', 'lastName', 'email', 'phone', 'address', 'city', 'postalCode'] as const
-const sample = { firstName: 'Δείγμα', lastName: 'Δοκιμής', email: 'checkout@example.test', phone: '6900000000', address: 'Οδός Δείγματος 1', city: 'Κατερίνη', postalCode: '60100', vatNumber: '000000000' }
+const sample = {
+  el: { firstName: 'Δείγμα', lastName: 'Δοκιμής', address: 'Οδός Δείγματος 1', city: 'Κατερίνη' },
+  en: { firstName: 'Sample', lastName: 'Customer', address: '1 Sample Street', city: 'Katerini' },
+}
 
 export function Checkout() {
   const { c, t, locale } = useCopy()
@@ -139,10 +142,11 @@ export function Checkout() {
   }
   return <div className="container content">
     <PageHeading title={t('checkout')}><p>{t('simulated')}</p></PageHeading>
-    {placed ? <p role="status">{c('loading')}</p> : items.length === 0 ? <Empty testId={TID.cartEmpty}>{t('emptyCart')}</Empty> : <form className="checkout-grid" data-testid={TID.checkoutForm} noValidate onSubmit={submit}>
+    {placed ? <p className="loading-sheet" role="status">{c('openingOrder')}</p> : items.length === 0 ? <Empty testId={TID.cartEmpty}>{t('emptyCart')}</Empty> : <form className="checkout-grid" data-testid={TID.checkoutForm} noValidate onSubmit={submit}>
       <section className="form-sheet">
         <div className="section-rule"><h2>{c('details')}</h2><button className="text-button" type="button" onClick={() => updateDraft({
-          ...sample, ...(delivery.country === 'CY' ? { phone: '22000000', city: 'Λευκωσία', postalCode: '1010' } : {}),
+          ...sample[locale], email: 'checkout@example.test', phone: '6900000000', postalCode: '60100', vatNumber: '000000000',
+          ...(delivery.country === 'CY' ? { phone: '22000000', city: locale === 'el' ? 'Λευκωσία' : 'Nicosia', postalCode: '1010' } : {}),
         })}>{c('sampleDetails')}</button></div>
         {(fields.length > 0 || failure) && <div role="alert" tabIndex={-1} ref={summary} className="error-summary" data-testid={TID.checkoutErrorSummary}>
           <b>{failure ? c('checkoutFailure') : c('checkoutFix')}</b>

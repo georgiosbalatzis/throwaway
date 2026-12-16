@@ -39,12 +39,12 @@ function VehiclePick() {
       <label>{c('make')}<select data-testid={TID.vehicleMake} value={makeId} onChange={(event) => setDraft({ makeId: event.target.value, modelId: '', engineId: '' })}>
         <option value="">{c('choose')}</option>{VEHICLES.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
       </select></label>
-      <label>{c('model')}<select data-testid={TID.vehicleModel} value={modelId} disabled={!make} onChange={(event) => setDraft({ makeId, modelId: event.target.value, engineId: '' })}>
+      <label>{c('model')}<select data-testid={TID.vehicleModel} value={modelId} disabled={!make} aria-describedby={!make ? 'c01-make-hint' : undefined} onChange={(event) => setDraft({ makeId, modelId: event.target.value, engineId: '' })}>
         <option value="">{c('choose')}</option>{make?.models.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-      </select></label>
-      <label>{c('engine')}<select data-testid={TID.vehicleEngine} value={engineId} disabled={!model} onChange={(event) => setDraft({ makeId, modelId, engineId: event.target.value })}>
+      </select>{!make && <small id="c01-make-hint" className="select-hint">{c('chooseMakeFirst')}</small>}</label>
+      <label>{c('engine')}<select data-testid={TID.vehicleEngine} value={engineId} disabled={!model} aria-describedby={!model ? 'c01-model-hint' : undefined} onChange={(event) => setDraft({ makeId, modelId, engineId: event.target.value })}>
         <option value="">{c('choose')}</option>{model?.engines.map((entry) => <option key={entry.id} value={entry.id}>{entry.label} ({entry.years.join('–')})</option>)}
-      </select></label>
+      </select>{!model && <small id="c01-model-hint" className="select-hint">{c('chooseModelFirst')}</small>}</label>
     </div>
     <button className="btn btn-primary" type="button" data-testid={TID.vehicleApply} disabled={!engineId} onClick={() => { setVehicle(engineId); setDraft(null) }}>{c('applyVehicle')} <ArrowRight size={18} /></button>
     <VehicleCurrent onClear={() => setDraft(null)} />

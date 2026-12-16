@@ -22,7 +22,7 @@ export function ProductCard({ product, feature = false, priority = false }: { pr
   const wish = useWishlist()
   const { isPro } = useAuth()
   const { vehicleId } = useVehicle()
-  const numeral = specNumeral(product)
+  const numeral = specNumeral(product, locale)
   const saved = wish.has(product.sku)
   const unavailable = product.stock.status === 'out_of_stock'
   const fits = vehicleId ? product.compatibility.includes(vehicleId) : false
@@ -34,15 +34,14 @@ export function ProductCard({ product, feature = false, priority = false }: { pr
       <div className="c4-card-photo">
         <Image src={product.images[0]} alt="" width={feature ? 640 : 360} height={feature ? 640 : 360}
           sizes={feature ? '(max-width: 760px) 90vw, 40vw' : '(max-width: 760px) 45vw, 22vw'} priority={priority} className="c4-card-img" />
-        <span className="c4-card-num" aria-hidden="true">{numeral.big}</span>
         {fits && <span className="c4-fit">{t('fits')}</span>}
       </div>
+      <p className="c4-card-band"><b className="c4-card-num">{numeral.big}</b>{numeral.small && <span>{numeral.small}</span>}</p>
       <div className="c4-card-body">
         <p className="c4-card-brand">{product.brand}<span> · {product.manufacturerRef}</span></p>
         <h3 className="c4-card-title">
           <Link href={R.product(product.slug)} data-testid={TID.productCardLink} className="c4-stretch">{title}</Link>
         </h3>
-        {numeral.small && <p className="c4-card-spec">{numeral.small}</p>}
         <div className="c4-card-foot">
           <div>
             <p className="c4-price" data-cents={pricing.unitPrice(product, 1)}>{pricing.format(pricing.unitPrice(product, 1))}</p>

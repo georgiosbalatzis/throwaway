@@ -25,18 +25,6 @@ export function ShippingChoice({ compact = false }: { compact?: boolean }) {
   return (
     <fieldset className="c4-ship-fs">
       <legend>{COMMERCE.shipping[locale]}</legend>
-      {!compact && (
-        <div className="c4-dest">
-          <label><span>{t('destination')}</span>
-            <select value={country} onChange={(event) => setCountry(event.target.value as 'GR' | 'CY')}>
-              <option value="GR">{t('greece')}</option><option value="CY">{t('cyprus')}</option>
-            </select>
-          </label>
-          {country === 'GR' && (
-            <label className="c4-check"><input type="checkbox" checked={ship.pieria} onChange={(event) => ship.setPieria(event.target.checked)} /><span>{t('inPieria')}</span></label>
-          )}
-        </div>
-      )}
       <ul className="c4-ship-list">
         {ship.options.map((option) => {
           const cents = option.freeAboveGrossCents && totals.grossSubtotalCents >= option.freeAboveGrossCents ? 0 : option.netCents[country] ?? 0
@@ -53,6 +41,18 @@ export function ShippingChoice({ compact = false }: { compact?: boolean }) {
           )
         })}
       </ul>
+      {!compact && (
+        <div className="c4-dest">
+          <label><span>{t('destination')}</span>
+            <select value={country} onChange={(event) => setCountry(event.target.value as 'GR' | 'CY')}>
+              <option value="GR">{t('greece')}</option><option value="CY">{t('cyprus')}</option>
+            </select>
+          </label>
+          {country === 'GR' && (
+            <label className="c4-check"><input type="checkbox" checked={ship.pieria} onChange={(event) => ship.setPieria(event.target.checked)} /><span>{t('inPieria')}</span></label>
+          )}
+        </div>
+      )}
       {country === 'GR' && <p className="c4-small">{t('freeShipRule').replace('{amount}', pricing.format(freeFrom))}</p>}
     </fieldset>
   )

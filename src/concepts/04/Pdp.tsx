@@ -64,7 +64,7 @@ export function Pdp({ slug }: { slug: string }) {
   const max = Math.max(1, maxQuantity(product))
   const unavailable = product.stock.status === 'out_of_stock'
   const unit = pricing.unitPrice(product, qty)
-  const numeral = specNumeral(product)
+  const numeral = specNumeral(product, locale)
   const saved = wish.has(product.sku)
   const category = CATEGORY_BY_ID.get(product.subcategoryId ?? product.categoryId)
   const parent = CATEGORY_BY_ID.get(product.categoryId)
@@ -88,10 +88,10 @@ export function Pdp({ slug }: { slug: string }) {
           <div className="c4-pdp-grid">
             <div className="c4-gallery" data-testid={TID.pdpGallery}>
               <div className="c4-gallery-main">
-                <span className="c4-gallery-num" aria-hidden="true">{numeral.big}</span>
                 <Image key={product.images[image]} src={product.images[image]} alt={title} width={720} height={720} priority
                   sizes="(max-width: 900px) 92vw, 46vw" data-testid={TID.pdpGalleryMain} className="c4-gallery-img" />
               </div>
+              <p className="c4-gallery-band"><b className="c4-gallery-num">{numeral.big}</b>{numeral.small && <span>{numeral.small}</span>}</p>
               <ul className="c4-thumbs">
                 {product.images.map((src, index) => (
                   <li key={src}>

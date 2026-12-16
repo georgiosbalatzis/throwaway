@@ -25,3 +25,13 @@
 **Strengths.** Distinct identity, strong merchandising of spec numerals, full contract coverage (19 e2e tests pass, axe clean).
 
 **Tradeoffs / limitations.** Header is tall (strip, main, nav) and not sticky; the numeral device is derived from catalog strings so some products show generic values; shipping selection is held in memory and resets on reload; photos are illustrative; no CSV upload in quick order.
+
+## Refinement Pass 1 (composition, typography, identity, layout)
+
+- Hero: the full-bleed coupé shot is replaced by two parallelogram photo slabs (`pit-garage`, `hero-track`) cut on a 10° diagonal and separated by a red speed rule, on a solid black field with the oversized condensed italic headline and a red skewed rule. The garage plate overlaps the cut.
+- Uppercase is limited to display headings (hero, h1/h2, blades, kit names, modal and sheet titles). Nav, buttons, labels, table heads and spec text use sentence case; units keep their case ("70 Ah").
+- Spec numerals moved out of the photo into a band under it with real units ("116 δόντια", "68×74 mm", "70 Ah"); the PDP gallery uses the same band. Kit cards drop the decorative outline numeral for a "N parts in the kit" tag.
+- Category blades share the heading inset and fade out on the right only.
+- Nav uses full category names; "Ανάλυση γραμμών" is now "Έλεγχος κωδικών".
+- Concept-specific surfaces: search suggestions have thumbnails, kind chips and prices; the cart delivery block is a "pit lane" of price-first tiles with destination after; the account page is a dark timing board for orders, then kit cards, offers, and a ruled invoice ledger.
+- Overflow fixes: 390 header grid (`min-width: 0`, `overflow-x: clip` on root) and the 768 cart grid (`minmax(0, …)`).

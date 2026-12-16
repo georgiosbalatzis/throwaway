@@ -20,9 +20,9 @@ const photo = (name: string) => assetPath(`/images/concepts/04/${name}.webp`)
 const byRef = (ref: string) => CURATED_PRODUCTS.find((product) => product.manufacturerRef === ref)!
 
 const KITS = [
-  { id: 'oil', big: '5W-30', refs: ['VN-S530C3-5', 'KV-O681'], name: 'kitOil', text: 'kitOilText' },
-  { id: 'full', big: '4×', refs: ['VN-S530C3-5', 'KV-O681', 'PU-A224', 'PU-C215'], name: 'kitFull', text: 'kitFullText' },
-  { id: 'timing', big: '141T', refs: ['TV-KW141', 'DR-OAT-R5'], name: 'kitTiming', text: 'kitTimingText' },
+  { id: 'oil', refs: ['VN-S530C3-5', 'KV-O681'], name: 'kitOil', text: 'kitOilText' },
+  { id: 'full', refs: ['VN-S530C3-5', 'KV-O681', 'PU-A224', 'PU-C215'], name: 'kitFull', text: 'kitFullText' },
+  { id: 'timing', refs: ['TV-KW141', 'DR-OAT-R5'], name: 'kitTiming', text: 'kitTimingText' },
 ] as const
 
 export function HomeView() {
@@ -39,8 +39,14 @@ export function HomeView() {
   return (
     <>
       <section className="c4-hero" aria-labelledby="c4-hero-h">
-        <div className="c4-hero-photo">
-          <Image src={photo('hero-track')} alt={t('heroAlt')} width={1672} height={941} priority sizes="(max-width: 900px) 100vw, 62vw" className="c4-hero-img" />
+        <div className="c4-hero-photos" aria-hidden={false}>
+          <span className="c4-hero-rule" aria-hidden="true" />
+          <div className="c4-hero-slab is-pit">
+            <Image src={photo('pit-garage')} alt={t('pitAlt')} width={1672} height={941} priority sizes="(max-width: 900px) 70vw, 42vw" className="c4-hero-img" />
+          </div>
+          <div className="c4-hero-slab is-track">
+            <Image src={photo('hero-track')} alt={t('heroAlt')} width={1672} height={941} priority sizes="(max-width: 900px) 40vw, 26vw" className="c4-hero-img" />
+          </div>
         </div>
         <div className="c4-wrap c4-hero-in">
           <div className="c4-hero-copy">
@@ -79,7 +85,7 @@ export function HomeView() {
         <div className="c4-wrap">
           <h2 id="c4-blades-h" className="c4-h2 is-light">{t('catTitle')}</h2>
         </div>
-        <ul className="c4-blade-row">
+        <ul className="c4-blade-row" tabIndex={0} aria-label={t('catTitle')}>
           {CATEGORIES.map((category) => {
             const count = PRODUCTS.filter((product) => product.categoryId === category.id).length
             return (
@@ -109,7 +115,7 @@ export function HomeView() {
               const total = items.reduce((sum, product) => sum + pricing.unitPrice(product, 1), 0)
               return (
                 <li key={kit.id} className="c4-kit">
-                  <p className="c4-kit-big" aria-hidden="true">{kit.big}</p>
+                  <p className="c4-kit-count">{items.length} {t('kitParts')}</p>
                   <h3 className="c4-kit-name">{t(kit.name)}</h3>
                   <p className="c4-small">{t(kit.text)}</p>
                   <ul className="c4-kit-items">

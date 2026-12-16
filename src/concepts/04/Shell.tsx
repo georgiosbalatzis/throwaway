@@ -19,10 +19,6 @@ import { DEMO_PRO_ACCOUNT } from '@/shared/data/pro-account'
 import { COMMERCE } from '@/shared/i18n'
 
 const R = conceptRoutes('04')
-const SHORT: Record<string, 'navEngine' | 'navTransmission' | 'navFluids' | 'navFilters' | 'navBatteries' | 'navBelts' | 'navWorkshop'> = {
-  'engine-oils': 'navEngine', 'transmission-oils': 'navTransmission', fluids: 'navFluids', filters: 'navFilters',
-  batteries: 'navBatteries', belts: 'navBelts', workshop: 'navWorkshop',
-}
 
 const noopSubscribe = () => () => {}
 function useRoot() {
@@ -184,7 +180,7 @@ export function Header() {
         <nav className="c4-wrap c4-nav" aria-label={t('categories')}>
           <ul>
             {CATEGORIES.map((category) => (
-              <li key={category.id}><Link href={R.category(category.slug)}><span>{t(SHORT[category.id])}</span></Link></li>
+              <li key={category.id}><Link href={R.category(category.slug)}><span>{category.name[locale]}</span></Link></li>
             ))}
           </ul>
           <ul className="c4-nav-right">

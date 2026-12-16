@@ -141,7 +141,7 @@
 /* Evaluate */
 .profiles { margin-bottom: 1.5rem; display: grid; gap: 1rem; }
 .profileBar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
-.profileBar label { min-width: min(100%, 18rem); }
+.profileBar label { min-width: min(100%, 18rem); max-width: 100%; }
 .profileNew { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; display: grid; gap: 1rem; max-width: 46rem; }
 .profileNew h2 { font-size: 1.3rem !important; }
 .profileForm { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
@@ -152,10 +152,10 @@
 .tabs button[aria-selected='true'], .conceptTabs button[aria-selected='true'] { background: #000; color: #fff; }
 .tabs button:hover:not([aria-selected='true']), .conceptTabs button:hover:not([aria-selected='true']) { background: var(--wash); }
 .conceptTabs small { font-weight: 500; opacity: 0.8; }
-.mainPanel { padding-top: 1.5rem; display: grid; gap: 1.5rem; }
+.mainPanel { padding-top: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .progress { display: grid; gap: 0.35rem; max-width: 36rem; }
 .progress progress { width: 100%; height: 0.6rem; accent-color: #000; }
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1rem, 3vw, 2rem); display: grid; gap: 1.25rem; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1rem, 3vw, 2rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .panelHead { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; }
 .panelHead h3 { font-size: 1.6rem !important; }
 .panelHead p { margin: 0; color: var(--ink-3); }
@@ -173,18 +173,18 @@
 .scale input:focus-visible + span { outline: 2px solid #000; outline-offset: 2px; box-shadow: 0 0 0 4px #fff; }
 .ratingState { display: flex; gap: 0.75rem; margin-top: 0.35rem !important; font-size: 0.85rem; color: var(--ink-3); min-height: 1.4rem; align-items: center; }
 .ratingState output { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.4rem 1rem; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.4rem 1rem; }
 .checks legend { margin-bottom: 0.5rem; }
 .checks label { display: flex; align-items: center; gap: 0.6rem; font-weight: 500; min-height: 2.25rem; }
 .checks input { width: 1.15rem; height: 1.15rem; accent-color: #000; }
-.texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
-.preferred { background: var(--card); border: 1px solid var(--ink); border-radius: 10px; padding: 1.25rem 1.5rem; display: grid; gap: 0.75rem; }
+.texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.preferred { background: var(--card); border: 1px solid var(--ink); border-radius: 10px; padding: 1.25rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .preferred h3 { font-size: 1.3rem !important; }
 .preferred p { margin: 0; }
-.prefRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; max-width: 46rem; }
+.prefRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; max-width: 46rem; }
 .empty { background: var(--wash); padding: 1rem 1.25rem; border-radius: 6px; margin: 0; color: var(--ink-2); }
 
-.results { display: grid; gap: 2rem; }
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 .resultsBar { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: end; }
 .table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 0.92rem; }
 .table caption { text-align: left; font-family: var(--lab-display), serif; font-weight: 600; font-size: 1.15rem; padding: 0 0 0.6rem; }
@@ -198,7 +198,7 @@
 .hybrid h3 { font-size: 1.3rem !important; }
 .hybrid p { margin: 0; }
 .roleGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 2rem; align-items: start; }
-.roleGrid section { display: grid; gap: 1.5rem; }
+.roleGrid section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .roleGrid h3 { font-size: 1.3rem !important; }
 .files { display: grid; gap: 2rem; max-width: 52rem; }
 .files section { display: grid; gap: 0.6rem; justify-items: start; }
@@ -227,6 +227,7 @@
   .scale { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .scale span { height: 2.75rem; }
   .cardBody { padding: 1.1rem; }
-  .table { font-size: 0.82rem; display: block; overflow-x: auto; }
+  .table { font-size: 0.82rem; }
 }
+@media (max-width: 768px) { .table { display: block; overflow-x: auto; } }
 @media (prefers-reduced-motion: reduce) { .lab * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

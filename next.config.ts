@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { deviceSizes, imageSizes } from './scripts/image-widths.mjs'
 
 const basePath = process.env.BASE_PATH ?? ''
 
@@ -10,5 +11,5 @@ export default {
   basePath,
   assetPrefix: basePath,
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
-  images: { unoptimized: true },
+  images: { loader: 'custom', loaderFile: './src/image-loader.ts', deviceSizes, imageSizes },
 } satisfies NextConfig

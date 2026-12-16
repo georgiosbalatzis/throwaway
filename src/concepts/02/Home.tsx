@@ -36,7 +36,7 @@ export function Home() {
       <div className="editorial-copy">
         <h2>{t('engineOils')}</h2>
         <p>{c('oilIntro')}</p>
-        <div className="editorial-products">{oils.map((product) => <ProductCard key={product.sku} product={product} />)}</div>
+        <div className="editorial-products">{oils.map((product) => <ProductCard key={product.sku} product={product} sizes="auto, (max-width: 599px) 43vw, (max-width: 760px) 28vw, (max-width: 899px) 24vw, 16vw" />)}</div>
         <Link className="text-link" href={routes.category('engine-oils')}>{c('viewOils')}</Link>
       </div>
     </section>

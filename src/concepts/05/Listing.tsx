@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useId, useState, type FormEvent } from 'react'
+import { Suspense, useId, useState, type FormEvent } from 'react'
 import { ALL_CATEGORIES, CATEGORY_BY_ID } from '@/shared/data/categories'
 import { PRODUCTS } from '@/shared/data/catalog'
 import { VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
@@ -48,6 +48,10 @@ function ProductRow({ product, qty, setQty, picked, onPick }: { product: Product
 }
 
 export default function Listing({ slug }: { slug?: string }) {
+  return <div className="listing-shell"><Suspense fallback={null}><ListingContent slug={slug} /></Suspense></div>
+}
+
+function ListingContent({ slug }: { slug?: string }) {
   const { locale, w, t } = useCopy()
   const params = useSearchParams()
   const pathname = usePathname()

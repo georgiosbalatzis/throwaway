@@ -46,6 +46,7 @@
 .c02 .skip:focus { transform: none; }
 .c02 .page { padding-block: clamp(26px, 4vw, 64px) clamp(70px, 9vw, 145px); }
 .c02 .page > h1 { margin-bottom: clamp(25px, 4vw, 58px); }
+.c02 .listing-shell { min-block-size: 100svh; }
 .c02 .inner-main { min-height: 55vh; padding-top: var(--nav-height); }
 .c02 .money { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 720; }
 .c02 .empty { border-top: 1px solid var(--rule); padding-block: 35px; display: grid; justify-items: start; gap: 14px; }

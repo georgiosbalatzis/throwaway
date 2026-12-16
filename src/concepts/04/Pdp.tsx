@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Heart, Minus, Plus, Truck } from 'lucide-react'
 import { CATEGORY_BY_ID } from '@/shared/data/categories'
-import { useProductBySlug } from '@/shared/data/useProductBySlug'
+import { PRODUCT_BY_SLUG } from '@/shared/data/catalog'
 import { VEHICLES } from '@/shared/data/vehicles'
 import { maxQuantity } from '@/shared/domain/cart'
 import { COMMERCE } from '@/shared/i18n'
@@ -48,7 +48,7 @@ function Notify({ title }: { title: string }) {
 }
 
 export function Pdp({ slug }: { slug: string }) {
-  const product = useProductBySlug(slug)
+  const product = PRODUCT_BY_SLUG.get(slug)
   const { t, locale } = useT()
   const pricing = usePricing()
   const cart = useCart()
@@ -111,8 +111,8 @@ export function Pdp({ slug }: { slug: string }) {
           <div className="c4-pdp-grid">
             <div className="c4-gallery" data-testid={TID.pdpGallery}>
               <div className="c4-gallery-main">
-                <Image key={product.images[image]} src={product.images[image]} alt={title} width={720} height={720} priority
-                  sizes="(max-width: 900px) 92vw, 46vw" data-testid={TID.pdpGalleryMain} className="c4-gallery-img" />
+                <Image key={product.images[image]} src={product.images[image]} alt={title} width={720} height={720} preload={image === 0} loading={image === 0 ? undefined : 'eager'} fetchPriority={image === 0 ? 'high' : undefined}
+                  sizes="(min-width: 1360px) 690px, (min-width: 1024px) 50vw, 94vw" data-testid={TID.pdpGalleryMain} className="c4-gallery-img" />
               </div>
               <p className="c4-gallery-band"><b className="c4-gallery-num">{numeral.big}</b>{numeral.small && <span>{numeral.small}</span>}</p>
               <ul className="c4-thumbs">

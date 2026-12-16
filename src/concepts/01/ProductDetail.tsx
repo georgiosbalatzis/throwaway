@@ -6,7 +6,7 @@ import { ArrowRight, Bell, FileText, Heart, ShoppingCart } from 'lucide-react'
 import { useState } from 'react'
 import { CATEGORY_BY_ID } from '@/shared/data/categories'
 import { COMPATIBILITY_NOTICE, VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
-import { useProductBySlug } from '@/shared/data/useProductBySlug'
+import { PRODUCT_BY_SLUG } from '@/shared/data/catalog'
 import { maxQuantity } from '@/shared/domain/cart'
 import type { Product } from '@/shared/domain/types'
 import { usePricing, useVehicle, useWishlist } from '@/shared/state'
@@ -25,8 +25,8 @@ function Gallery({ product }: { product: Product }) {
       <button type="button" aria-pressed={diagram} onClick={() => setDiagram(true)}>{c('diagram')}</button>
     </div>
     <figure className={`gallery-image${diagram ? ' annotated' : ''}`}>
-      <Image data-testid={TID.pdpGalleryMain} src={product.images[index]} alt={`${product.title[locale]} · ${c('photo')} ${index + 1}`} fill priority
-        sizes="(min-width: 1200px) 34vw, (min-width: 800px) 48vw, 100vw" />
+      <Image data-testid={TID.pdpGalleryMain} src={product.images[index]} alt={`${product.title[locale]} · ${c('photo')} ${index + 1}`} fill preload={index === 0} loading={index === 0 ? undefined : 'eager'} fetchPriority={index === 0 ? 'high' : undefined}
+        sizes="(min-width: 1632px) 530px, (min-width: 1200px) 33vw, (min-width: 650px) 46vw, calc(100vw - 32px)" />
       {diagram && <><svg viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true"><path d="M25 42h87l42 50m182 224h-92l-32-37M25 85V42h43m268 232v42h-44" fill="none" stroke="currentColor" /><circle cx="154" cy="92" r="3" /><circle cx="212" cy="279" r="3" /></svg>
         <span className="annotate-top"><code>{product.manufacturerRef}</code></span>
         {firstSpec && <span className="annotate-bottom">{typeof firstSpec.value === 'string' ? firstSpec.value : firstSpec.value[locale]}</span>}
@@ -126,6 +126,6 @@ function Detail({ product }: { product: Product }) {
 }
 
 export function ProductDetail({ slug }: { slug: string }) {
-  const product = useProductBySlug(slug)
+  const product = PRODUCT_BY_SLUG.get(slug)
   return product ? <Detail key={product.sku} product={product} /> : <Loading />
 }

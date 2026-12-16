@@ -259,5 +259,5 @@ function ListingInner({ slug, searchMode }: { slug?: string; searchMode?: boolea
 
 export function ListingView(props: { slug?: string; searchMode?: boolean }) {
   const { t } = useT()
-  return <Suspense fallback={<div className="c4-wrap c4-loading" role="status">{t('loadingResults')}</div>}><ListingInner {...props} /></Suspense>
+  return <div className="c4-listing-shell"><Suspense fallback={<div className="c4-wrap c4-loading" role="status">{t('loadingResults')}</div>}><ListingInner {...props} /></Suspense></div>
 }

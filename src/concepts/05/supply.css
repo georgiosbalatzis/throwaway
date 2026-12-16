@@ -297,6 +297,7 @@
 .c05 .category-links a:hover { background: var(--wash); }
 .c05 .listing-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; margin-bottom: .45rem; }
 .c05 .listing-tools > label { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-left: auto; }
+.c05 .listing-shell { min-block-size: 100svh; }
 .c05 .listing-tools select { width: auto; max-width: 100%; margin-top: 0; }
 .c05 .vehicle-strip { background: var(--wash); border-radius: var(--radius); padding: .3rem .5rem; font-size: .85rem; }
 .c05 .active-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }

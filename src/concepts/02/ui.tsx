@@ -16,7 +16,7 @@ export function Photo({ name, sizes, priority = false, decorative = false }: {
   name: string; sizes: string; priority?: boolean; decorative?: boolean
 }) {
   const { locale } = useCopy()
-  return <Image src={assetPath(`/images/concepts/02/${name}.webp`)} alt={decorative ? '' : alt[name]?.[locale] ?? ''} fill sizes={sizes} priority={priority} />
+  return <Image src={assetPath(`/images/concepts/02/${name}.webp`)} alt={decorative ? '' : alt[name]?.[locale] ?? ''} fill sizes={sizes} preload={priority} fetchPriority={priority ? 'high' : undefined} />
 }
 
 export function Page({ title, children, className = '' }: { title: string; children?: ReactNode; className?: string }) {
@@ -89,14 +89,14 @@ export function Price({ cents, testId }: { cents: number; testId?: string }) {
   return <span className="money" data-testid={testId} data-cents={cents}>{price.format(cents)}</span>
 }
 
-export function ProductCard({ product, favorite = false, children }: { product: Product; favorite?: boolean; children?: ReactNode }) {
+export function ProductCard({ product, favorite = false, children, sizes = 'auto, (max-width: 760px) 43vw, (min-width: 1742px) 487px, 28vw' }: { product: Product; favorite?: boolean; children?: ReactNode; sizes?: string }) {
   const { locale, t } = useCopy()
   const pricing = usePricing()
   return (
     <article className="product-card" data-testid={favorite ? TID.favoriteItem : TID.productCard} data-sku={product.sku}>
       <Link href={routes.product(product.slug)} data-testid={TID.productCardLink}>
         <div className="plate card-image">
-          <Image src={product.images[0]} alt="" fill sizes="(max-width: 599px) 45vw, (max-width: 900px) 43vw, 29vw" />
+          <Image src={product.images[0]} alt="" fill sizes={sizes} />
         </div>
         <p className="product-brand">{product.brand}</p>
         <h3>{product.title[locale]}</h3>

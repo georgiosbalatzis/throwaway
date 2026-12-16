@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Heart } from 'lucide-react'
 import { CATEGORY_BY_ID } from '@/shared/data/categories'
-import { useProductBySlug } from '@/shared/data/useProductBySlug'
+import { PRODUCT_BY_SLUG } from '@/shared/data/catalog'
 import { VEHICLE_APPLICATIONS, COMPATIBILITY_NOTICE } from '@/shared/data/vehicles'
 import { maxQuantity } from '@/shared/domain/cart'
 import type { Product } from '@/shared/domain/types'
@@ -48,7 +48,7 @@ function Detail({ product }: { product: Product }) {
     <div className="detail-grid">
       <div className="gallery" data-testid={TID.pdpGallery}>
         <div className="plate gallery-main">
-          <Image src={product.images[image]} alt={product.title[locale]} fill sizes="(max-width: 760px) 94vw, 55vw" data-testid={TID.pdpGalleryMain} />
+          <Image src={product.images[image]} alt={product.title[locale]} fill preload={image === 0} loading={image === 0 ? undefined : 'eager'} fetchPriority={image === 0 ? 'high' : undefined} sizes="(max-width: 760px) calc(100vw - 40px), (min-width: 1742px) 826px, 47vw" data-testid={TID.pdpGalleryMain} />
         </div>
         {product.images.length > 1 && <div className="thumbnails">
           {product.images.map((src, index) => <button key={src} type="button" className="plate" aria-label={`${c('photo')} ${index + 1}`}
@@ -117,7 +117,7 @@ function Detail({ product }: { product: Product }) {
 }
 
 export function ProductDetail({ slug }: { slug: string }) {
-  const product = useProductBySlug(slug)
+  const product = PRODUCT_BY_SLUG.get(slug)
   const { c } = useCopy()
   return product ? <Detail key={product.sku} product={product} /> : <div className="frame loading-state" role="status">{c('loading')}</div>
 }

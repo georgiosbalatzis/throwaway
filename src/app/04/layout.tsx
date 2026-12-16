@@ -12,7 +12,7 @@ const display = Fira_Sans_Extra_Condensed({
   subsets: ['greek', 'latin'], weight: ['600', '800', '900'], style: ['italic', 'normal'], variable: '--font-display', display: 'swap',
 })
 const text = Fira_Sans({
-  subsets: ['greek', 'latin'], weight: ['400', '500', '600', '700'], style: ['normal', 'italic'], variable: '--font-text', display: 'swap',
+  subsets: ['greek', 'latin'], weight: ['400', '500', '600', '700'], style: ['normal', 'italic'], variable: '--font-text', display: 'swap', preload: false,
 })
 
 export const metadata: Metadata = { title: `${BRAND.name} — Racing DNA` }

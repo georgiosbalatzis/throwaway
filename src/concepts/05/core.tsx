@@ -40,10 +40,23 @@ const icons = {
   copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
+  sort: 'M8 4v16m0 0-3-3m3 3 3-3M16 20V4m0 0-3 3m3-3 3 3',
+  upload: 'M12 16V4m0 0-4 4m4-4 4 4M4 16v4h16v-4',
+  droplet: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z',
+  cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2',
+  flask: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9',
+  filter: 'M4 5h16M6 10h12M8 15h8M10 20h4',
+  battery: 'M3 8h15v10H3zM7 8V5h3v3m4 0V5h3v3M8 13h4m-2-2v4',
+  belt: 'M7 6h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 6ZM9 10h6v2H9z',
+  wrench: 'M14.7 6.3a4 4 0 0 0 5 5L10 21l-3-3L17 8.3M14.7 6.3a4 4 0 0 1 3-3l-2 3 1 1 3-2',
 } as const
 
 export function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
+}
+
+export const categoryIcons: Record<string, keyof typeof icons> = {
+  'engine-oils': 'droplet', 'transmission-oils': 'cog', fluids: 'flask', filters: 'filter', batteries: 'battery', belts: 'belt', workshop: 'wrench',
 }
 
 export function Breadcrumb({ current, parent }: { current: string; parent?: { href: string; label: string } }) {

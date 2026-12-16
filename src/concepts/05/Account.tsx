@@ -26,7 +26,7 @@ function AccountOrders() {
   const [message, setMessage] = useState('')
   return <section className="account-section" id="orders" data-testid={TID.accountOrders}>
     <h2>{w('orders')}</h2>
-    <ul className="account-table">{[...orders, ...previousOrders].map((order) => <li key={order.id}>
+    <ul className="account-table"><li className="table-head" aria-hidden="true"><span>{w('orders')}</span><span>{w('date')}</span><span>{w('status')}</span><span>{w('total')}</span><span /></li>{[...orders, ...previousOrders].map((order) => <li key={order.id}>
       <StoreLink href={routes.order(order.id)}><strong>{order.id}</strong></StoreLink><span>{formatDate(order.date, locale)}</span>
       <span className="state-chip">{w(order.status)}</span><strong>{format(order.totalCents)}</strong>
       <button type="button" className="button outline" data-testid={TID.repeatOrder} data-order-id={order.id} onClick={() => {
@@ -118,9 +118,10 @@ export default function Account() {
       <button type="button" className="button outline" data-testid={TID.proLogout} onClick={logout}>{w('exit')}</button></div>
     </section>
     <SummaryStrip />
-    <AccountOrders /><PurchasingLists />
+    <div className="workspace-grid">
+    <PurchasingLists /><AccountOrders />
     <section className="account-section" id="invoices"><h2>{w('invoices')}</h2>
-      <ul className="account-table">{account.invoices.map((invoice) => <li key={invoice.number} data-testid={TID.invoiceRow}>
+      <ul className="account-table"><li className="table-head" aria-hidden="true"><span>{w('invoices')}</span><span>{w('date')}</span><span>{w('status')}</span><span>{w('total')}</span><span>{w('orders')}</span></li>{account.invoices.map((invoice) => <li key={invoice.number} data-testid={TID.invoiceRow}>
         <strong>{invoice.number}</strong><span>{formatDate(invoice.date, locale)}</span><span className="state-chip">{w('invoiceSample')}</span>
         <strong>{format(invoice.totalCents)}</strong><StoreLink className="text-link" href={routes.order(invoice.orderId)}>{invoice.orderId}</StoreLink>
       </li>)}</ul>
@@ -133,5 +134,6 @@ export default function Account() {
       </details>)}
     </section>
     <Fleet />
+    </div>
   </>
 }

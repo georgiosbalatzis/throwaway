@@ -11,7 +11,7 @@ import { useAuth, useConceptPreview, usePricing } from '@/shared/state'
 import { formatDate, formatNumber } from '@/shared/i18n'
 import { CommandSearch } from './Shell'
 import { OrderPad } from './QuickOrder'
-import { Icon, previewHref, routes, StoreLink, useCopy, VehiclePicker } from './core'
+import { categoryIcons, Icon, previewHref, routes, StoreLink, useCopy, VehiclePicker } from './core'
 
 export default function Home() {
   const { locale, w, t } = useCopy()
@@ -47,7 +47,7 @@ export default function Home() {
         {CATEGORIES.map((category) => {
           const items = PRODUCTS.filter(({ categoryId }) => categoryId === category.id)
           return <StoreLink href={routes.category(category.slug)} key={category.id}>
-            <span className="category-symbol"><Icon name="box" /></span><strong>{category.name[locale]}</strong>
+            <span className="category-symbol"><Icon name={categoryIcons[category.id] ?? 'box'} /></span><strong>{category.name[locale]}</strong>
             <small>{formatNumber(items.length, locale)} {w('count')}</small>
             <span>{w('from')} {format(Math.min(...items.map((item) => unitPrice(item))))}</span><Icon name="arrow" />
           </StoreLink>
@@ -58,7 +58,7 @@ export default function Home() {
       <div className="section-lead"><h2>{t('chooseVehicle')}</h2><p>{w('vehicleLead')}</p></div><VehiclePicker browse />
     </section>
     <section className="logistics block">
-      <div className="warehouse-photo"><Image src={assetPath('/images/concepts/05/warehouse-aisle.webp')} alt="" fill sizes="(max-width: 760px) 100vw, 52vw" /></div>
+      <div className="warehouse-photo"><Image src={assetPath('/images/concepts/05/pallet-prep.webp')} alt="" fill sizes="(max-width: 760px) 100vw, 52vw" /></div>
       <div><h2>{w('logistics')}</h2><p>{w('illustrative')}</p>
         <dl>{shippingOptions('GR', true).slice(0, 3).map((entry) => <div key={entry.id}><dt>{entry.name[locale]}</dt><dd>{entry.estimate[locale]}</dd></div>)}</dl>
         <StoreLink href={routes.contact} className="text-link">{t('contact')} <Icon name="arrow" /></StoreLink>

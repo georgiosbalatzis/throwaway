@@ -16,21 +16,27 @@ import { Icon, PageTitle, Photo, Quantity, routes, Stock, StoreLink, useCopy, Ve
 
 const stockValues = new Set(['in_stock', 'low_stock', 'on_request', 'out_of_stock'])
 
-function ProductRow({ product }: { product: Product }) {
+const stockRank: Record<string, number> = { in_stock: 0, low_stock: 1, on_request: 2, out_of_stock: 3 }
+
+function ProductRow({ product, qty, setQty, picked, onPick }: { product: Product; qty: number; setQty: (qty: number) => void; picked: boolean; onPick: (value: boolean) => void }) {
   const { w, t, locale } = useCopy()
   const { unitPrice, format, context } = usePricing()
   const cart = useCart()
-  const [qty, setQty] = useState(1)
   const [message, setMessage] = useState('')
-  const remaining = maxQuantity(product) - (cart.cart.find(({ sku }) => sku === product.sku)?.qty ?? 0)
-  return <li className="catalog-row" data-testid={TID.productCard} data-sku={product.sku}>
+  const inCart = cart.cart.find(({ sku }) => sku === product.sku)?.qty ?? 0
+  const remaining = maxQuantity(product) - inCart
+  const isPro = context.audience === 'pro'
+  const breaks = product.quantityBreaks.slice(0, 3)
+  return <li className="catalog-row" data-testid={TID.productCard} data-sku={product.sku} data-edited={qty > 1 || picked ? 'true' : undefined}>
+    <div className="row-pick"><input type="checkbox" aria-label={w('selectRow') + ' ' + product.sku} checked={picked} disabled={remaining <= 0} onChange={(event) => onPick(event.target.checked)} /></div>
     <div className="row-product">
-      <div className="row-photo"><Photo product={product} sizes="64px" decorative /></div>
-      <div><small>{product.brand} · {product.sku}</small><StoreLink data-testid={TID.productCardLink} href={routes.product(product.slug)}>{product.title[locale]}</StoreLink>
-      <small>{product.manufacturerRef}</small></div>
+      <div className="row-photo"><Photo product={product} sizes="48px" decorative /></div>
+      <div><small className="row-code">{product.sku}</small><StoreLink data-testid={TID.productCardLink} href={routes.product(product.slug)}>{product.title[locale]}</StoreLink>
+      <small>{product.brand} · {product.manufacturerRef}</small></div>
     </div>
-    <div className="row-stock"><Stock product={product} /><small>{product.packaging[locale]}</small></div>
+    <div className="row-stock"><Stock product={product} /><small>{product.packaging[locale]}{product.packSize && product.packSize > 1 ? ' · ' + w('packOf') + ' ' + product.packSize : ''}</small>{inCart > 0 && <small className="in-cart">{w('inCart')}: {inCart}</small>}</div>
     <div className="row-price"><strong>{format(unitPrice(product, qty))}</strong><small>{t(context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</small></div>
+    {isPro && <div className="row-tiers">{breaks.length ? breaks.map((entry) => <span key={entry.minQty} data-active={qty >= entry.minQty ? 'true' : undefined}>{entry.minQty}+ <b>{format(unitPrice(product, entry.minQty))}</b></span>) : <small>—</small>}</div>}
     <div className="row-buy">
       {remaining > 0 && <><Quantity value={Math.min(qty, remaining)} onChange={setQty} max={remaining} label={t('quantity') + ' ' + product.sku} />
         <button type="button" className="button icon-button" data-testid={TID.productCardAdd} aria-label={t('addToCart') + ' ' + product.sku} onClick={() => {
@@ -49,6 +55,11 @@ export default function Listing({ slug }: { slug?: string }) {
   const vehicle = useVehicle()
   const currentVehicle = VEHICLE_APPLICATIONS.find(({ engineId }) => engineId === vehicle.vehicleId)
   const [panel, setPanel] = useState(false)
+  const [qtys, setQtys] = useState<Record<string, number>>({})
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [availDir, setAvailDir] = useState<'asc' | 'desc' | null>(null)
+  const [bulkMessage, setBulkMessage] = useState('')
+  const cartApi = useCart()
   const id = useId()
   const category = slug ? ALL_CATEGORIES.find((entry) => entry.slug === slug) : undefined
   const listing = parseListingQuery(params.toString())
@@ -58,7 +69,27 @@ export default function Listing({ slug }: { slug?: string }) {
     ? PRODUCTS.filter((product) => product.categoryId === slug || product.subcategoryId === slug)
     : query.trim() ? searchProducts(query) : PRODUCTS
   const facets = getFacets(products, effective, unitPrice)
-  const result = paginate(sortProducts(applyFilters(products, effective, unitPrice), sort, locale, unitPrice), listing.page, 12)
+  const sorted = sortProducts(applyFilters(products, effective, unitPrice), sort, locale, unitPrice)
+  const ordered = availDir ? [...sorted].sort((a, b) => (stockRank[a.stock.status] - stockRank[b.stock.status]) * (availDir === 'asc' ? 1 : -1)) : sorted
+  const result = paginate(ordered, listing.page, 12)
+  const isPro = context.audience === 'pro'
+  const sortHead = (target: Sort, label: string) => {
+    const active = !availDir && (sort === target || (target === 'price-asc' && sort === 'price-desc'))
+    const next: Sort = target === 'price-asc' && sort === 'price-asc' ? 'price-desc' : target
+    return <button type="button" className="sort-head" data-active={active ? 'true' : undefined} aria-label={w('sort') + ': ' + label}
+      aria-pressed={active} onClick={() => { setAvailDir(null); update({ sort: next }) }}>{label}<Icon name="sort" />{active && target !== 'name' && <i className="sr-dir">{sort === 'price-desc' ? '↓' : '↑'}</i>}</button>
+  }
+  function addPicked() {
+    let count = 0
+    for (const product of result.items) {
+      if (!picked.has(product.sku)) continue
+      const room = maxQuantity(product) - (cartApi.cart.find(({ sku }) => sku === product.sku)?.qty ?? 0)
+      const amount = Math.min(qtys[product.sku] ?? 1, room)
+      if (amount > 0) { cartApi.add(product.sku, amount); count += 1 }
+    }
+    setPicked(new Set())
+    setBulkMessage(w('addedQty') + ': ' + count + ' ' + w('lines'))
+  }
 
   function update(patch: Partial<ListingQuery>) {
     const next = serializeListingQuery({ ...listing, page: 1, ...patch })
@@ -92,7 +123,7 @@ export default function Listing({ slug }: { slug?: string }) {
     <div className="listing-tools">
       <strong data-testid={TID.resultsCount} data-count={result.total}>{result.total} {w('results')}</strong>
       {currentVehicle && <span className="vehicle-strip" data-testid={TID.vehicleCurrent}>{[currentVehicle.make, currentVehicle.model, currentVehicle.label].join(' · ')}</span>}
-      <label>{w('sort')} <select data-testid={TID.sortSelect} value={sort} onChange={(event) => update({ sort: event.target.value as Sort })}>
+      <label>{w('sort')} <select data-testid={TID.sortSelect} value={sort} onChange={(event) => { setAvailDir(null); update({ sort: event.target.value as Sort }) }}>
         {SORTS.map((value) => <option value={value} key={value}>{w(value)}</option>)}
       </select></label>
       <button className="button" type="button" data-testid={TID.filterToggle} aria-expanded={panel} aria-controls={id} onClick={() => setPanel(!panel)}>{t('filters')}</button>
@@ -128,8 +159,13 @@ export default function Listing({ slug }: { slug?: string }) {
       </aside>
       <div className="result-table">
         {result.items.length ? <>
-          <div className="catalog-head" aria-hidden="true"><span>{w('products')}</span><span>{w('availability')}</span><span>{w(context.audience === 'pro' ? 'proPrice' : 'unitPrice')}</span><span>{t('quantity')}</span></div>
-          <ul className="catalog-list">{result.items.map((product) => <ProductRow product={product} key={product.sku} />)}</ul>
+          <div className="catalog-head" data-pro={isPro ? 'true' : undefined}><span className="head-pick" /><span>{sortHead('name', w('products'))}</span>
+            <span><button type="button" className="sort-head" data-active={availDir ? 'true' : undefined} aria-pressed={availDir !== null} aria-label={w('sort') + ': ' + w('availability')} onClick={() => setAvailDir(availDir === 'asc' ? 'desc' : 'asc')}>{w('availability')}<Icon name="sort" />{availDir && <i className="sr-dir">{availDir === 'asc' ? '↑' : '↓'}</i>}</button></span>
+            <span className="head-price">{sortHead('price-asc', w(isPro ? 'proPrice' : 'unitPrice'))}</span>{isPro && <span>{w('tiers')}</span>}<span>{t('quantity')}</span></div>
+          <ul className="catalog-list" data-pro={isPro ? 'true' : undefined}>{result.items.map((product) => <ProductRow product={product} key={product.sku} qty={qtys[product.sku] ?? 1} setQty={(value) => setQtys((current) => ({ ...current, [product.sku]: value }))}
+            picked={picked.has(product.sku)} onPick={(value) => setPicked((current) => { const next = new Set(current); if (value) next.add(product.sku); else next.delete(product.sku); return next })} />)}</ul>
+          <div className="bulk-bar" data-open={picked.size > 0 ? 'true' : undefined}><span>{picked.size} {w('selected')}</span>
+            <button type="button" className="button accent" disabled={!picked.size} onClick={addPicked}><Icon name="plus" />{w('addSelected')}</button>{bulkMessage && <small role="status">{bulkMessage}</small>}</div>
         </> : <div className="empty" data-testid={TID.emptyResults}><Icon name="search" /><h2>{t('emptyResults')}</h2><p>{w('searchHelp')}</p><StoreLink href={routes.search()} className="button">{w('catalog')}</StoreLink></div>}
         {result.pageCount > 1 && <nav className="pagination" aria-label={w('listing')}>
           <button type="button" className="button" disabled={result.page === 1} onClick={() => { update({ page: result.page - 1 }); document.getElementById('c05-main')?.scrollIntoView() }}>{w('previous')}</button>

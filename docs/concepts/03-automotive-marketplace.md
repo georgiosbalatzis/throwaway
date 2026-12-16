@@ -45,3 +45,14 @@ Visually the least distinctive concept by design; dense listings on small screen
 - PDP "Συνδυάστε με" renamed "Παρόμοια προϊόντα".
 - Mega menu verified and finished: right column shows featured products with prices plus category brands. Compare tray reworked into three slots with thumbnails and per-slot remove; the comparison table shows images.
 - Cart delivery: method tiles (ETA, name, price, "Δωρεάν") first, destination and Pieria below. Account: "Η αγορά μου" dashboard with last-order repeat, quick-order and quote tiles, a vertical tab rail with counts in a new order (Παραγγελίες, Προσφορές, Τιμολόγια, Λίστες); the guest page leads with the pro pitch and a slim guest strip.
+
+## Refinement Pass 2
+
+- The product detail tabs scroll horizontally on narrow screens. A fixed price and purchase bar stays above the bottom navigation on phones and at the bottom of the viewport on tablets. Availability, quantity and stock rules govern the same purchase controls at each width.
+- Related catalog variants appear under “Εναλλακτικές επιλογές”. Workshop products omit the section because the shared related lists group different types of supplies.
+- The mobile filter sheet shows the draft result count as selections change. “Εφαρμογή” commits the draft to the URL. Escape and dismissal discard it. Shared facets and the pack volume control list multi-value facets before single-value facets.
+- Home service tiles show delivery estimates from the shipping data, payment options from checkout and instructions for submitting a return request. The shared demo data has no return window, fees or eligibility terms.
+- Cart rows use consistent quantity and total columns, with a second row for controls when the cart column is narrow. Product cards display delivery metadata at 13 px. At tablet widths the header gives search its own row. The Lab control sits below the footer on compact screens.
+- Category menus and the filter sheet use the same focus-trapping dialog primitive as vehicle selection, comparisons and quotes. Escape restores focus to the opener. Search restores arrow navigation after dismissal. The account tab orientation follows its layout. Form errors, checkout progress and empty quote history use localized feedback. Toast motion respects the reduced-motion preference.
+- The Webpack static export generated 5,230 pages using the font assets from the parent worktree’s existing export. This local build used Next’s font-response override after the sandbox rejected Google Fonts requests. The six requested concept routes were checked on disk.
+- The browser review is pending. The sandbox denied the static server bind on port 3330 and the Playwright socket connection on port 9323. The approval tool rejected the retries. The desktop and mobile contract runs, responsive measurements and screenshot review require browser access.

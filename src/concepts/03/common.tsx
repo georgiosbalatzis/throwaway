@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { CircleCheck, Minus, Plus, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useLocale } from '@/shared/i18n/LocaleProvider'
@@ -106,20 +106,25 @@ export function Quantity({ qty, max, onChange, detail = false }: {
   </div>
 }
 
-export function Modal({ open, onOpenChange, title, description, children }: {
-  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: ReactNode;
+export function Modal({ open, onOpenChange, title, children, className = '', id, returnFocus, containerId = 'c03-root' }: {
+  open: boolean; onOpenChange: (open: boolean) => void; title: string; children: ReactNode;
+  className?: string; id?: string; returnFocus?: RefObject<HTMLElement | null>; containerId?: string;
 }) {
   const { c } = useCopy()
   const opener = useRef<HTMLElement | null>(null)
   return <Dialog.Root open={open} onOpenChange={onOpenChange}>
-    <Dialog.Portal container={typeof document === 'undefined' ? undefined : document.getElementById('c03-root')}>
+    <Dialog.Portal container={typeof document === 'undefined' ? undefined : document.getElementById(containerId)}>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="dialog" aria-describedby={undefined}
+        <Dialog.Content id={id} className={`dialog ${className}`} aria-describedby={undefined}
           onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement }}
-          onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus() }}>
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            const target = returnFocus?.current ?? opener.current
+            if (target?.isConnected && target.getClientRects().length) target.focus({ preventScroll: true })
+            else document.getElementById('c03-main')?.focus({ preventScroll: true })
+          }}>
           <div className="section-head"><Dialog.Title>{title}</Dialog.Title>
             <Dialog.Close className="icon-btn" aria-label={c('close')}><X size={20} aria-hidden /></Dialog.Close></div>
-          {description && <p>{description}</p>}
           {children}
         </Dialog.Content>
     </Dialog.Portal>

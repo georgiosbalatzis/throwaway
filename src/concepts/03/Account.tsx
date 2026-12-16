@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { ArrowRight, BriefcaseBusiness, ClipboardList, FileText, RotateCcw, Send, ShoppingCart } from 'lucide-react'
 import { Tabs } from 'radix-ui'
 import { BRAND } from '@/shared/config/brand'
@@ -17,25 +17,49 @@ import { Crumbs, Modal, productUrl, routes, useAddLines, useCopy, useNotice } fr
 export function MessageForm({ quoteLines }: { quoteLines?: CartLine[] }) {
   const { c, t } = useCopy()
   const { requestQuote } = useQuotes()
-  const [submitted, setSubmitted] = useState('')
+  const [submitted, setSubmitted] = useState<string>()
+  const [errors, setErrors] = useState<Record<string, 'required' | 'tooShort' | 'emailError'>>({})
+  const id = useId()
   const isQuote = quoteLines !== undefined
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
+    const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'))
+    const invalid = controls.flatMap((control) => {
+      const length = control.value.trim().length
+      const error = length === 0 ? 'required' : control.validity.typeMismatch ? 'emailError'
+        : length < control.minLength ? 'tooShort' : undefined
+      return error ? [[control.name, error] as const] : []
+    })
+    setErrors(Object.fromEntries(invalid))
+    if (invalid.length) {
+      controls.find((control) => control.name === invalid[0][0])?.focus()
+      return
+    }
     const note = String(new FormData(form).get('message') ?? '').trim()
-    if (!note) return
     const quote = isQuote ? requestQuote(quoteLines, note) : null
-    setSubmitted(quote?.id ?? c('contactDone'))
+    setSubmitted(quote?.id ?? '')
     form.reset()
   }
-  return <form className="message-form" data-testid={isQuote ? TID.quoteForm : TID.contactForm} onSubmit={submit} onInput={() => setSubmitted('')}>
+  function errorProps(field: string) {
+    return { 'aria-invalid': Boolean(errors[field]) || undefined, 'aria-describedby': errors[field] ? id + field : undefined }
+  }
+  function fieldError(field: string) {
+    const error = errors[field]
+    return error && <small className="field-error" id={id + field}>{error === 'required' ? t(error) : c(error)}</small>
+  }
+  return <form className="message-form" data-testid={isQuote ? TID.quoteForm : TID.contactForm} noValidate onSubmit={submit}
+    onInput={(event) => {
+      setSubmitted(undefined)
+      const field = (event.target as HTMLInputElement | HTMLTextAreaElement).name
+      if (errors[field]) setErrors(Object.fromEntries(Object.entries(errors).filter(([key]) => key !== field)))
+    }}>
     <p className="muted">{t('simulated')}</p>
-    {!isQuote && <label>{c('firstName')}<input name="name" required pattern=".*\S.*" autoComplete="off" /></label>}
-    <label>{c('email')}<input type="email" name="email" required autoComplete="off" /></label>
-    <label>{c('message')}<textarea name="message" rows={5} required minLength={2}
-      onChange={(event) => event.target.setCustomValidity(event.target.value.trim() ? '' : t('required'))} /></label>
+    {!isQuote && <label>{c('firstName')}<input name="name" required pattern=".*\S.*" autoComplete="off" {...errorProps('name')} />{fieldError('name')}</label>}
+    <label>{c('email')}<input type="email" name="email" required autoComplete="off" spellCheck={false} {...errorProps('email')} />{fieldError('email')}</label>
+    <label>{c('message')}<textarea name="message" rows={5} required minLength={2} {...errorProps('message')} />{fieldError('message')}</label>
     <button className="btn primary" type="submit" data-testid={isQuote ? TID.quoteSubmit : TID.contactSubmit}><Send size={17} aria-hidden />{c('send')}</button>
-    {submitted && <p className="success-box" role="status" data-testid={isQuote ? TID.quoteSuccess : TID.contactSuccess}>{isQuote ? c('quoteDone') + ' ' + submitted : submitted}</p>}
+    {submitted !== undefined && <p className="success-box" role="status" data-testid={isQuote ? TID.quoteSuccess : TID.contactSuccess}>{isQuote ? c('quoteDone') + ' ' + submitted : c('contactDone')}</p>}
   </form>
 }
 
@@ -43,7 +67,7 @@ export function Contact() {
   const { c, t, locale } = useCopy()
   return <div className="wrap page-space">
     <Crumbs current={t('contact')} /><h1>{t('contact')}</h1>
-    <div className="commerce-grid"><section className="surface form-panel"><h2>{c('help')}</h2><p>{c('helpIntro')}</p><MessageForm /></section>
+    <div className="commerce-grid"><section className="surface form-panel"><h2>{c('support')}</h2><p>{c('helpIntro')} {c('returnsInfo')}</p><MessageForm /></section>
       <aside className="surface summary"><h2>{BRAND.name}</h2><p>{locale === 'el' ? BRAND.city : BRAND.cityEn}</p><p>{BRAND.email}</p><p>{c('demoFooter')}</p></aside>
     </div>
   </div>
@@ -53,6 +77,14 @@ export function Account() {
   const { c, t, locale } = useCopy()
   const { isPro, loginAsDemoPro, logout, account } = useAuth()
   const [quote, setQuote] = useState(false)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 660px)')
+    const sync = () => setCompact(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
   const { cart } = useCart()
   const { orders, previousOrders, repeat } = useOrders()
   const { lists } = useSavedLists()
@@ -84,7 +116,7 @@ export function Account() {
         <Link className="surface tile-link" href={routes.quickOrder}><ClipboardList size={24} aria-hidden /><strong>{t('quickOrder')}</strong><small>{c('quickInput')}</small></Link>
         <button className="surface tile-link" data-testid={TID.quoteRequest} onClick={() => setQuote(true)}><FileText size={24} aria-hidden /><strong>{t('requestQuote')}</strong><small>{counts.quotes} {c('quotes').toLocaleLowerCase(locale)}</small></button>
       </div>
-      <Tabs.Root className="account-tabs" defaultValue="orders" orientation="vertical">
+      <Tabs.Root className="account-tabs" defaultValue="orders" orientation={compact ? 'horizontal' : 'vertical'}>
         <Tabs.List className="side-tabs" aria-label={c('account')}>
           {(['orders', 'quotes', 'invoices', 'lists'] as const).map((tab) => <Tabs.Trigger value={tab} key={tab}>{c(tab)}<span className="tab-count">{counts[tab]}</span></Tabs.Trigger>)}
         </Tabs.List>
@@ -167,7 +199,7 @@ function Invoices() {
   const [invoice, setInvoice] = useState<(typeof DEMO_PRO_ACCOUNT.invoices)[number]>()
   function download() {
     if (!invoice) return
-    const receipt = ['ΔΕΙΓΜΑ / SAMPLE', BRAND.name, c('invoices') + ' ' + invoice.number, formatDate(invoice.date, locale), invoice.orderId, c('payable') + ' ' + format(invoice.totalCents)].join('\n')
+    const receipt = [c('sampleStamp'), BRAND.name, c('invoices') + ' ' + invoice.number, formatDate(invoice.date, locale), invoice.orderId, c('payable') + ' ' + format(invoice.totalCents)].join('\n')
     const url = URL.createObjectURL(new Blob([receipt], { type: 'text/plain;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
@@ -190,6 +222,7 @@ function Quotes({ onOpen }: { onOpen: () => void }) {
   const { c, t, locale } = useCopy()
   const { quotes } = useQuotes()
   return <section className="account-content"><div className="section-head"><h2>{c('quotes')}</h2><button className="btn" onClick={onOpen}>{t('requestQuote')}</button></div>
+    {!quotes.length && <p>{c('emptyQuotes')}</p>}
     <ul className="records">{quotes.map((quote) => <li key={quote.id}><div><strong>{quote.id}</strong><small>{formatDate(quote.date, locale)} · {c(quote.status)}</small></div><span>{quote.lines.length} {c('products')}</span></li>)}</ul>
   </section>
 }
@@ -208,7 +241,7 @@ export function QuickOrder() {
     <div className="quick-grid">
       <form className="surface form-panel message-form" onSubmit={(event) => { event.preventDefault(); setParsed(parseQuickOrder(input)) }}>
         <h2>{c('quickInput')}</h2><p>{c('quickIntro')}</p>
-        <label><span className="sr-only">{c('quickInput')}</span><textarea rows={9} data-testid={TID.quickOrderInput} value={input} onChange={(event) => setText(event.target.value)} placeholder={example} /></label>
+        <label><span className="sr-only">{c('quickInput')}</span><textarea name="codes" spellCheck={false} rows={9} data-testid={TID.quickOrderInput} value={input} onChange={(event) => setText(event.target.value)} placeholder={example} /></label>
         <div className="row-actions"><button className="btn primary" data-testid={TID.quickOrderParse}>{c('parse')} <ArrowRight size={17} aria-hidden /></button><button className="btn" type="button" onClick={() => setText(example)}>{c('useExample')}</button></div>
       </form>
       <aside className="surface form-panel quick-results">

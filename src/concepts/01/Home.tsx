@@ -12,7 +12,7 @@ import { usePricing, useVehicle } from '@/shared/state'
 import { TID } from '@/shared/testing/contract'
 import { ProductLedger } from './ProductLedger'
 import { SearchBox, sections, sectionHref } from './Storefront'
-import { ButtonLink, VehicleCurrent, routes, useCopy } from './ui'
+import { ButtonLink, PartDrawing, VehicleCurrent, routes, useCopy } from './ui'
 
 const catalog = sections.map((entry) => ({
   ...entry,
@@ -25,16 +25,6 @@ const shortcuts = [
   { icon: ClipboardList, key: 'lists', href: `${routes.account}#lists` },
   { icon: ArrowDownRight, key: 'requestQuote', href: `${routes.account}?quote=1#quote` },
 ] as const
-
-function PartDrawing({ code }: { code: string }) {
-  return <svg viewBox="0 0 64 54" width="64" height="54" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-    {code === '10' && <><path d="M12 16l12-9h29v11l-5 5v25H12zM24 7V2h15v5M16 21l11-8h14v4l-10 8H16zM21 32h19v10H21z" /><path d="M52 6h6v10h-5" /></>}
-    {code === '20' && <><ellipse cx="32" cy="12" rx="18" ry="8" /><ellipse cx="32" cy="12" rx="5" ry="3" /><path d="M14 12v30c0 12 36 12 36 0V12M20 20v23m6-21v24m6-23v24m6-25v24m6-26v23" /></>}
-    {code === '30' && <path d="M7 17h50v31H7zM7 24h50M13 17v-6h10v6m18 0v-6h10v6M15 35h10m-5-5v10m19-5h10M4 48h56" />}
-    {code === '40' && <><path d="M18 45A15 15 0 0 1 11 18l29-10a11 11 0 0 1 11 18L32 44a15 15 0 0 1-14 1Z" /><circle cx="23" cy="31" r="9" /><circle cx="44" cy="18" r="6" /><path d="m8 24 6 3M14 43l4-5m13 7-3-7M38 10l2 5m12-2-5 3" /></>}
-    {code === '50' && <path d="M13 20l19-9 19 9v24l-19 8-19-8zm0 0 19 9 19-9M32 29v23M22 16l19 9v10m-23 0 9 4" />}
-  </svg>
-}
 
 function VehiclePick() {
   const { c } = useCopy()
@@ -99,9 +89,10 @@ export function Home() {
   const { c, t, locale } = useCopy()
   return <>
     <div className="container hero"><Finder /><HeroPlate /></div>
-    <section className="container shortcut-section" aria-label={c('tools')}>
-      {shortcuts.map(({ icon: Icon, key, href }) => <Link key={key} href={href}><Icon size={20} /><span>{key === 'quickOrder' || key === 'requestQuote' ? t(key) : c(key)}</span><ArrowRight size={16} /></Link>)}
-    </section>
+    <nav className="container tool-strip" aria-label={c('tools')}>
+      <span className="tool-strip-label">{c('tools')}</span>
+      {shortcuts.map(({ icon: Icon, key, href }) => <Link key={key} href={href}><Icon size={18} /><span>{key === 'quickOrder' || key === 'requestQuote' ? t(key) : c(key)}</span></Link>)}
+    </nav>
     <section className="container home-section">
       <div className="section-rule"><h2>{c('catalog')}</h2><span>{PRODUCTS.length.toLocaleString(locale === 'el' ? 'el-GR' : 'en-IE')} {c('items')}</span></div>
       <div className="category-index">{catalog.map((entry) => <article key={entry.code}>
@@ -117,10 +108,10 @@ export function Home() {
     </section>
     <section className="container home-section">
       <div className="section-rule"><h2>{c('services')}</h2></div>
-      <div className="service-grid">{SHIPPING_METHODS.slice(0, 4).map((entry, index) => {
+      <dl className="service-sheet">{SHIPPING_METHODS.slice(0, 4).map((entry, index) => {
         const Icon = [Warehouse, Truck, PackageCheck, PackageCheck][index]
-        return <div key={entry.id}><Icon size={23} /><div><b>{entry.name[locale]}</b><span>{index === 1 ? c('fleet') : entry.estimate[locale]}</span></div></div>
-      })}</div>
+        return <div key={entry.id}><dt><Icon size={18} aria-hidden="true" /><code>{String(index + 1).padStart(2, '0')}</code>{entry.name[locale]}</dt><dd>{index === 1 ? c('fleet') : entry.estimate[locale]}</dd></div>
+      })}</dl>
     </section>
   </>
 }

@@ -2,13 +2,13 @@
 
 import Link from 'next/link'
 import { ArrowDownRight, Heart, Menu, Search, ShoppingCart, UserRound } from 'lucide-react'
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { BRAND } from '@/shared/config/brand'
-import { CATEGORIES } from '@/shared/data/categories'
+import { CATEGORIES, CATEGORY_BY_ID } from '@/shared/data/categories'
 import { SHIPPING_METHODS } from '@/shared/data/shipping'
 import { resolveProductCode, suggest } from '@/shared/domain/search'
-import { useAuth, useCart, usePriceDisplay, useVehicle } from '@/shared/state'
+import { useAuth, useCart, usePriceDisplay, usePricing, useVehicle } from '@/shared/state'
 import { TID } from '@/shared/testing/contract'
 import { Dialog, routes, useCopy, Wordmark } from './ui'
 
@@ -30,6 +30,7 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
   const { c, locale } = useCopy()
   const { vehicleId } = useVehicle()
   const router = useRouter()
+  const pricing = usePricing()
   const id = useId()
   const [mode, setMode] = useState<'code' | 'keyword'>('code')
   const [query, setQuery] = useState('')
@@ -40,12 +41,18 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
   const exact = mode === 'code' ? resolveProductCode(trimmed) : undefined
   const results = routes.search(trimmed)
   const scoped = (url: string) => vehicleId ? `${url}${url.includes('?') ? '&' : '?'}vehicle=${encodeURIComponent(vehicleId)}` : url
-  const suggestions = data ? [
-    ...(exact ? [exact, ...data.products.filter((entry) => entry.sku !== exact.sku)] : data.products).map((entry) => ({ label: entry.title[locale], detail: entry.sku, href: routes.product(entry.slug) })),
-    ...data.categories.map((entry) => ({ label: entry.name[locale], detail: c('category'), href: scoped(routes.category(entry.slug)) })),
-    ...data.brands.map((entry) => ({ label: entry, detail: c('brand'), href: scoped(routes.search(entry)) })),
-    ...data.hints.map((entry) => ({ label: entry.query, detail: c('code'), href: results })),
+  type Suggestion = { kind: 'exact' | 'product' | 'index' | 'brand' | 'hint'; label: string; lead: string; detail: string; price?: string; href: string }
+  const sectionOf = (id: string) => sections.find(({ categories }) => categories.some((entry) => entry.id === id || entry.children?.some((child) => child.id === id)))?.code ?? '··'
+  const suggestions: Suggestion[] = data ? [
+    ...(exact ? [exact, ...data.products.filter((entry) => entry.sku !== exact.sku)] : data.products).map((entry): Suggestion => ({
+      kind: exact?.sku === entry.sku ? 'exact' : 'product', label: entry.title[locale], lead: entry.sku,
+      detail: (CATEGORY_BY_ID.get(entry.subcategoryId ?? entry.categoryId)?.name[locale] ?? '') + ' · ' + entry.manufacturerRef, price: pricing.format(pricing.unitPrice(entry)), href: routes.product(entry.slug),
+    })),
+    ...data.categories.map((entry): Suggestion => ({ kind: 'index', label: entry.name[locale], lead: sectionOf(entry.id), detail: c('category'), href: scoped(routes.category(entry.slug)) })),
+    ...data.brands.map((entry): Suggestion => ({ kind: 'brand', label: entry, lead: '→', detail: c('brand'), href: scoped(routes.search(entry)) })),
+    ...data.hints.map((entry): Suggestion => ({ kind: 'hint', label: entry.query, lead: '#', detail: c('codeSearch'), href: results })),
   ] : []
+  const groupTitle = { exact: 'exactCode', product: 'suggestProducts', index: 'suggestIndex', brand: 'suggestBrands', hint: 'codeSearch' } as const
   const visible = open && suggestions.length > 0
   function navigate(url: string) {
     setOpen(false)
@@ -76,10 +83,13 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
         }} />
       <button className="btn btn-primary" type="submit" aria-label={c('search')}><Search size={20} /></button>
       {visible && <ul className="suggestions" id={`${id}-suggestions`} data-testid={primary ? TID.searchSuggestions : undefined} role="listbox" aria-label={c('suggestions')}>
-        {suggestions.map((entry, index) => <li key={`${entry.href}-${index}`} role="option" aria-selected={active === index} id={`${id}-option-${index}`}
-          data-testid={primary ? TID.searchSuggestion : undefined} onPointerDown={(event) => event.preventDefault()} onClick={() => navigate(entry.href)}>
-          <span>{entry.label}</span><small>{entry.detail}</small>
-        </li>)}
+        {suggestions.map((entry, index) => <Fragment key={`${entry.href}-${index}`}>
+          {(index === 0 || suggestions[index - 1].kind !== entry.kind && !(entry.kind === 'product' && suggestions[index - 1].kind === 'exact')) && <li role="presentation" className="suggest-group">{c(groupTitle[entry.kind])}</li>}
+          <li role="option" aria-selected={active === index} id={`${id}-option-${index}`} data-kind={entry.kind}
+            data-testid={primary ? TID.searchSuggestion : undefined} onPointerDown={(event) => event.preventDefault()} onClick={() => navigate(entry.href)}>
+            <code>{entry.lead}</code><span><b>{entry.label}</b><small>{entry.detail}</small></span>{entry.price && <strong className="money">{entry.price}</strong>}
+          </li>
+        </Fragment>)}
       </ul>}
     </div>
   </form>

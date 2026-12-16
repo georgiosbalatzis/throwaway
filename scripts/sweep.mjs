@@ -14,9 +14,9 @@ const pages = {
   home: '/',
   category: '/category/engine-oils/',
   pdp: '/product/vn-s530c3-1/',
-  cart: '/cart/?seed=cart',
-  account: '/account/?seed=pro',
-  'quick-order': '/quick-order/?seed=pro',
+  cart: '/cart/?preview=1&seed=cart',
+  account: '/account/?preview=1&seed=pro',
+  'quick-order': '/quick-order/?preview=1&seed=pro',
 }
 const widths = [360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const shotWidths = new Set([390, 768, 1440])

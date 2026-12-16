@@ -174,19 +174,19 @@ export const TID = {
 } as const
 
 export function conceptRoutes(id: ConceptId) {
-  const home = `/${id}`
+  const root = `/${id}`
   const segment = encodeURIComponent
   return {
-    home,
-    category: (slug: string) => `${home}/category/${segment(slug)}`,
-    search: (query = '') => `${home}/search?${new URLSearchParams({ q: query })}`,
-    product: (slug: string) => `${home}/product/${segment(slug)}`,
-    cart: `${home}/cart`,
-    checkout: `${home}/checkout`,
-    order: (orderId: string) => `${home}/order/${segment(orderId)}`,
-    account: `${home}/account`,
-    quickOrder: `${home}/quick-order`,
-    favorites: `${home}/favorites`,
-    contact: `${home}/contact`,
+    home: `${root}/`,
+    category: (slug: string) => `${root}/category/${segment(slug)}/`,
+    search: (query = '') => `${root}/search/?${new URLSearchParams({ q: query })}`,
+    product: (slug: string) => `${root}/product/${segment(slug)}/`,
+    cart: `${root}/cart/`,
+    checkout: `${root}/checkout/`,
+    order: (orderId: string) => `${root}/order/?${new URLSearchParams({ id: orderId })}`,
+    account: `${root}/account/`,
+    quickOrder: `${root}/quick-order/`,
+    favorites: `${root}/favorites/`,
+    contact: `${root}/contact/`,
   }
 }

@@ -41,3 +41,7 @@ export const CATEGORIES = [
 
 export const ALL_CATEGORIES = CATEGORIES.flatMap((entry) => [entry, ...entry.children ?? []])
 export const CATEGORY_BY_ID = new Map(ALL_CATEGORIES.map((entry) => [entry.id, entry]))
+
+export function allCategorySlugs() {
+  return ALL_CATEGORIES.map(({ slug }) => ({ slug }))
+}

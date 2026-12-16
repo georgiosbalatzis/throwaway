@@ -1,7 +1,7 @@
 # Worker contract — Phase I (built early): design gallery, comparison, evaluation, capture pipeline
 
 Model: gpt-6.2-sol, effort medium. Isolated worktree `{{WORKTREE}}` (branch `{{BRANCH}}`),
-`node_modules` symlinked (no installs; request deps under REQUESTED_SHARED_CHANGES). Port **{{PORT}}**.
+`node_modules` symlinked (no installs; request deps under REQUESTED_SHARED_CHANGES). Port **{{PORT}}**. Browser: use the external Playwright server (AGENTS.md → "Browser automation inside the Codex sandbox"); `scripts/capture.mjs` must connect via `PW_TEST_CONNECT_WS_ENDPOINT` when set and fall back to `chromium.launch()` otherwise.
 Concepts `/01`–`/05` are being built in parallel by other workers; in your worktree they are still
 placeholders. Read `AGENTS.md`, `PRODUCT.md`, `docs/project-architecture.md`,
 `orchestration/concept-briefs.md` (only to understand what is being compared — never favour one),

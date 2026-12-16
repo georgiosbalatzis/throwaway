@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "WATCHPACK_POLLING=1000 next dev --webpack --port 3000",
     "build": "next build",
-    "start": "next start",
+    "build:pages": "BASE_PATH=/throwaway next build",
+    "preview": "node scripts/serve-static.mjs --port 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:unit": "vitest run",

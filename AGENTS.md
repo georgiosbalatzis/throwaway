@@ -51,12 +51,24 @@ docs/**             Documentation
 
 ```
 npm run dev          # http://localhost:3000
-npm run build && npm run start
+npm run build && npm run preview
 npm run typecheck
 npm run lint
 npm run test:unit    # vitest — domain logic
 npm run test:e2e     # playwright — set CONCEPT=03 to scope, PW_PORT to choose a free port
 ```
+
+## Browser automation inside the Codex sandbox
+
+Chromium cannot launch inside the Codex macOS sandbox (mach `bootstrap_check_in` is denied). The
+orchestrator keeps a Playwright browser server running **outside** the sandbox at
+`ws://127.0.0.1:9323/pw` (same Playwright version as `node_modules`). Always use it:
+
+- Playwright Test: `export PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:9323/pw` before `npx playwright test`.
+- Scripts: `const browser = await chromium.connect(process.env.PW_TEST_CONNECT_WS_ENDPOINT ?? 'ws://127.0.0.1:9323/pw')`.
+- Serve the site yourself on `127.0.0.1:<your port>`; the remote browser reaches it over localhost.
+  Screenshots are written by your (sandboxed) client process into your worktree.
+- If the endpoint is unreachable, report BLOCKED for browser steps — do not try to launch Chromium locally.
 
 ## Worker report format (required)
 

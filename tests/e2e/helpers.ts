@@ -5,6 +5,15 @@ import { TEST_FIXTURES } from '../../src/shared/testing/fixtures'
 
 type Routes = ReturnType<typeof conceptRoutes>
 
+export function relativeRoute(path: string) {
+  // Playwright resolves relative URLs against baseURL, including the Pages prefix.
+  return path.slice(1)
+}
+
+export function navigate(page: Page, path: string) {
+  return page.goto(relativeRoute(path))
+}
+
 export async function revealSearch(page: Page) {
   const input = page.getByTestId(TID.searchInput)
   if (!(await input.isVisible())) await page.getByTestId(TID.searchToggle).click()
@@ -34,7 +43,7 @@ export function byFacet(scope: Page | Locator, testId: string, facet: string, va
 }
 
 export async function addFixture(page: Page, routes: Routes, qty = 1) {
-  await page.goto(routes.product(TEST_FIXTURES.inStock.slug))
+  await navigate(page, routes.product(TEST_FIXTURES.inStock.slug))
   for (let count = 1; count < qty; count++) await page.getByTestId(TID.pdpQtyInc).click()
   await page.getByTestId(TID.pdpAddToCart).click()
   await expect(page.getByTestId(TID.cartCount)).toHaveAttribute('data-count', String(qty))

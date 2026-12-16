@@ -3,6 +3,7 @@
 Model: gpt-6.2-sol, effort medium. You are working in an isolated git worktree:
 `{{WORKTREE}}` (branch `{{BRANCH}}`). `node_modules` is a symlink to the main checkout: do not run
 `npm install` and do not change package.json/lockfile (request additions under REQUESTED_SHARED_CHANGES).
+Browser: use the external Playwright server (AGENTS.md → "Browser automation inside the Codex sandbox").
 Use port **{{PORT}}** for anything you run (`PW_PORT={{PORT}}`, `next start -p {{PORT}}`).
 
 ## Read first (briefly, then build)

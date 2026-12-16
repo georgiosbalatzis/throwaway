@@ -1,3 +1,8 @@
+'use client'
+
+import { useLocale } from '@/shared/i18n/LocaleProvider'
+
 export default function Page() {
-  return <main><h1>Concept 2 — under construction</h1></main>
+  const { locale } = useLocale()
+  return <main><h1>{locale === 'el' ? 'Πρωτότυπο 02 υπό ανάπτυξη' : 'Prototype 02 under construction'}</h1></main>
 }

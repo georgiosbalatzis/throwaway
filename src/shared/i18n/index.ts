@@ -3,7 +3,7 @@ import type { Locale, Localized } from '../domain/types'
 
 export type { Locale, Localized }
 export const DEFAULT_LOCALE: Locale = 'el'
-export const LOCALE_COOKIE = 'motora-lang'
+export const LOCALE_STORAGE_KEY = 'motora-lab:v1:lang'
 export const isLocale = (value: unknown): value is Locale => value === 'el' || value === 'en'
 export const localized = (field: Localized, locale: Locale) => field[locale]
 const region = (locale: Locale) => locale === 'el' ? 'el-GR' : 'en-IE'

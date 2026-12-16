@@ -1,3 +1,4 @@
+import { assetPath } from '../config/paths'
 import type { Product, Stock } from '../domain/types'
 import { CATEGORY_BY_ID, CATEGORIES } from './categories'
 import { VEHICLE_APPLICATIONS } from './vehicles'
@@ -177,7 +178,7 @@ export const CURATED_PRODUCTS: Product[] = groups.flatMap(({ category, brand, sp
       unit: /20|12|10X|XL10/.test(ref) && /Δοχείο|Κιβώτιο/.test(packEl) ? 'pack' : 'piece',
       ...({ 'WK-B500X12': { packSize: 12 }, 'WK-NXL10': { packSize: 10 }, 'WK-T500X2': { packSize: 2 } }[ref]),
       weightKg,
-      images: [`/images/products/${image}.webp`, ...(alternateKeys.has(image) ? [`/images/products/${image}--alt.webp`] : [])],
+      images: [assetPath(`/images/products/${image}.webp`), ...(alternateKeys.has(image) ? [assetPath(`/images/products/${image}--alt.webp`)] : [])],
       specs: [{ label: { el: spec[0], en: spec[1] }, value: detail }],
       compatibility: applicationIds(categoryId, category === 'oil-filters' ? index - first : index, commercial),
       crossReferences: [{ brand: brand === 'WERKA' ? 'TORVIK' : 'WERKA', ref: `X-${ref}` }],

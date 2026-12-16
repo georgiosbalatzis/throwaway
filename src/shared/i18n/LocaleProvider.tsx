@@ -1,8 +1,7 @@
 'use client'
 
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
-import { COMMERCE, LOCALE_COOKIE, type CommerceTerm, type Locale } from './index'
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
+import { COMMERCE, DEFAULT_LOCALE, isLocale, LOCALE_STORAGE_KEY, type CommerceTerm, type Locale } from './index'
 
 interface LocaleContextValue {
   locale: Locale
@@ -12,13 +11,43 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null)
 
-export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const router = useRouter()
-  const setLocale = useCallback((next: Locale) => {
-    document.cookie = `${LOCALE_COOKIE}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`
-    router.refresh()
-  }, [router])
-  const value = useMemo(() => ({ locale, setLocale, t: (key: CommerceTerm) => COMMERCE[key][locale] }), [locale, setLocale])
+const localeChange = 'motora-lab:locale-change'
+let sessionLocale: Locale | undefined
+
+function getLocale() {
+  if (sessionLocale) return sessionLocale
+  try {
+    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY)
+    if (isLocale(stored)) return stored
+  } catch { /* Storage may be disabled. */ }
+  return DEFAULT_LOCALE
+}
+
+function setLocale(next: Locale) {
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, next)
+    sessionLocale = undefined
+  } catch {
+    sessionLocale = next
+  }
+  window.dispatchEvent(new Event(localeChange))
+}
+
+function subscribe(listener: () => void) {
+  window.addEventListener(localeChange, listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    window.removeEventListener(localeChange, listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+const getServerLocale = () => DEFAULT_LOCALE
+
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const locale = useSyncExternalStore(subscribe, getLocale, getServerLocale)
+  useEffect(() => { document.documentElement.lang = getLocale() }, [locale])
+  const value = useMemo(() => ({ locale, setLocale, t: (key: CommerceTerm) => COMMERCE[key][locale] }), [locale])
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
 }
 

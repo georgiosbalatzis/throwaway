@@ -3,7 +3,7 @@ import { CONCEPT_IDS } from '../../src/shared/config/concepts'
 import { DEMO_PRO_ACCOUNT } from '../../src/shared/data/pro-account'
 import { TID, conceptRoutes } from '../../src/shared/testing/contract'
 import { TEST_FIXTURES as fixtures } from '../../src/shared/testing/fixtures'
-import { addFixture, byFacet, bySku, cents, checkoutDetails, expectAccessible, fillSampleMessage, openFilters, revealSearch, submitSearch } from './helpers'
+import { addFixture, byFacet, bySku, cents, checkoutDetails, expectAccessible, fillSampleMessage, navigate, openFilters, relativeRoute, revealSearch, submitSearch } from './helpers'
 
 const selected = [...new Set(process.env.CONCEPT?.split(',').map((id) => id.trim()).filter(Boolean) ?? CONCEPT_IDS)]
 const concepts = CONCEPT_IDS.filter((id) => selected.includes(id))
@@ -13,10 +13,10 @@ for (const id of concepts) {
   const routes = conceptRoutes(id)
 
   test.describe(`Concept ${id}`, () => {
-    test('A · retail search to order confirmation', async ({ page }) => {
-      await page.goto(routes.home)
+    test('A · retail search to order confirmation', async ({ page, baseURL }) => {
+      await navigate(page, routes.home)
       await submitSearch(page, fixtures.titleWord)
-      await expect(page).toHaveURL(new RegExp(`^.+/${id}/search\\?`))
+      await expect(page).toHaveURL(new URL(relativeRoute(routes.search(fixtures.titleWord)), baseURL).href)
       const card = bySku(page, TID.productCard, fixtures.inStock.sku)
       await card.getByTestId(TID.productCardLink).click()
       await expect(page.getByTestId(TID.pdpTitle)).toContainText(fixtures.titleWord)
@@ -32,12 +32,16 @@ for (const id of concepts) {
       await expect(firstName).toHaveAttribute('aria-describedby', /\S/)
       await checkoutDetails(page)
       await page.getByTestId(TID.checkoutSubmit).click()
+      const orderUrl = new URL(relativeRoute(routes.order('')), baseURL)
+      await expect(page).toHaveURL((url) =>
+        url.pathname === orderUrl.pathname && /^MT-2026-\d{5}$/.test(url.searchParams.get('id') ?? ''),
+      )
       await expect(page.getByTestId(TID.orderConfirmation)).toBeVisible()
       await expect(page.getByTestId(TID.orderNumber)).toContainText(/MT-2026-\d{5}/)
     })
 
     test('B · pro login and multi-SKU quick order', async ({ page }) => {
-      await page.goto(routes.home)
+      await navigate(page, routes.home)
       await page.getByTestId(TID.accountLink).click()
       await page.getByTestId(TID.proLogin).click()
       await expect(page.getByTestId(TID.accountCompany)).toContainText(DEMO_PRO_ACCOUNT.company)
@@ -59,9 +63,9 @@ for (const id of concepts) {
       }
     })
 
-    test('C · vehicle selection, category, filters and product detail', async ({ page }) => {
+    test('C · vehicle selection, category, filters and product detail', async ({ page, baseURL }) => {
       const vehicle = fixtures.vehicle
-      await page.goto(routes.home)
+      await navigate(page, routes.home)
       const selector = page.getByTestId(TID.vehicleSelector)
       await selector.getByTestId(TID.vehicleMake).selectOption(vehicle.makeId)
       await selector.getByTestId(TID.vehicleModel).selectOption(vehicle.modelId)
@@ -69,9 +73,9 @@ for (const id of concepts) {
       await selector.getByTestId(TID.vehicleApply).click()
       await expect(page.getByTestId(TID.vehicleCurrent)).toBeVisible()
       const categoryPath = routes.category(vehicle.categorySlug)
-      const categoryLink = page.locator(`a[href^="${categoryPath}"]`).first()
+      const categoryLink = page.locator(`a[href^="${new URL(relativeRoute(categoryPath), baseURL).pathname}"]`).first()
       if (await categoryLink.isVisible()) await categoryLink.click()
-      else await page.goto(categoryPath)
+      else await navigate(page, categoryPath)
       await expect(page.getByTestId(TID.vehicleCurrent)).toBeVisible()
       await expect(page.getByTestId(TID.resultsCount)).toHaveAttribute('data-count', /^[1-9]\d*$/)
       const panel = await openFilters(page)
@@ -85,7 +89,7 @@ for (const id of concepts) {
     })
 
     test('E · menu, search, filters, product and cart @mobile', async ({ page }) => {
-      await page.goto(routes.home)
+      await navigate(page, routes.home)
       const menuToggle = page.getByTestId(TID.mobileMenuToggle)
       await menuToggle.click()
       const menu = page.getByTestId(TID.mobileMenu)
@@ -111,11 +115,13 @@ for (const id of concepts) {
       await expect(page.getByTestId(TID.cartLine)).toHaveCount(1)
     })
 
-    test('language applies to server-rendered HTML after reload', async ({ page }) => {
-      await page.goto(routes.home)
+    test('language applies without navigation and persists after reload', async ({ page }) => {
+      await navigate(page, routes.home)
       await expect(page.locator('html')).toHaveAttribute('lang', 'el')
+      await page.evaluate(() => { document.documentElement.dataset.localeTest = 'same-document' })
       await page.getByTestId(TID.langEn).click()
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await expect(page.locator('html')).toHaveAttribute('data-locale-test', 'same-document')
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
       await page.getByTestId(TID.langEl).click()
@@ -125,7 +131,7 @@ for (const id of concepts) {
     test('subtotal equals displayed lines and updates with quantity', async ({ page }) => {
       await addFixture(page, routes)
       const second = fixtures.quickOrder[1].product
-      await page.goto(routes.product(second.slug))
+      await navigate(page, routes.product(second.slug))
       await page.getByTestId(TID.pdpAddToCart).click()
       await expect(page.getByTestId(TID.cartCount)).toHaveAttribute('data-count', '2')
       await page.getByTestId(TID.cartLink).click()
@@ -141,7 +147,7 @@ for (const id of concepts) {
     })
 
     test('VAT toggle updates the displayed unit price', async ({ page }) => {
-      await page.goto(routes.product(fixtures.inStock.slug))
+      await navigate(page, routes.product(fixtures.inStock.slug))
       const price = page.getByTestId(TID.pdpPrice)
       const gross = await cents(price)
       const toggle = page.getByTestId(TID.vatToggle)
@@ -152,7 +158,7 @@ for (const id of concepts) {
     })
 
     test('unavailable product cannot be added', async ({ page }) => {
-      await page.goto(routes.product(fixtures.outOfStock.slug))
+      await navigate(page, routes.product(fixtures.outOfStock.slug))
       await expect(page.getByTestId(TID.pdpStock)).toHaveAttribute('data-status', 'out_of_stock')
       const add = page.getByTestId(TID.pdpAddToCart)
       if (await add.count()) await expect(add).toBeDisabled()
@@ -161,7 +167,7 @@ for (const id of concepts) {
     })
 
     test('on-request product shows its lead time', async ({ page }) => {
-      await page.goto(routes.product(fixtures.onRequest.slug))
+      await navigate(page, routes.product(fixtures.onRequest.slug))
       const stock = page.getByTestId(TID.pdpStock)
       await expect(stock).toHaveAttribute('data-status', 'on_request')
       const [min, max] = fixtures.onRequest.stock.leadTimeDays!
@@ -169,9 +175,9 @@ for (const id of concepts) {
     })
 
     test('empty search and empty cart @smoke', async ({ page }) => {
-      await page.goto(routes.search(fixtures.noResultsQuery))
+      await navigate(page, routes.search(fixtures.noResultsQuery))
       await expect(page.getByTestId(TID.emptyResults)).toBeVisible()
-      await page.goto(routes.cart)
+      await navigate(page, routes.cart)
       await expect(page.getByTestId(TID.cartEmpty)).toBeVisible()
     })
 
@@ -185,7 +191,7 @@ for (const id of concepts) {
       await expect(page.getByTestId(TID.cartCount)).toHaveAttribute('data-count', '1')
       await page.getByTestId(TID.wishlistLink).click()
       await expect(bySku(page, TID.favoriteItem, fixtures.inStock.sku)).toBeVisible()
-      await page.goto(routes.product(fixtures.inStock.slug))
+      await navigate(page, routes.product(fixtures.inStock.slug))
       await favorite.click()
       await expect(favorite).toHaveAttribute('aria-pressed', 'false')
       await page.getByTestId(TID.wishlistLink).click()
@@ -193,9 +199,9 @@ for (const id of concepts) {
     })
 
     test('product quote request succeeds', async ({ page }) => {
-      await page.goto(routes.account)
+      await navigate(page, routes.account)
       await page.getByTestId(TID.proLogin).click()
-      await page.goto(routes.product(fixtures.inStock.slug))
+      await navigate(page, routes.product(fixtures.inStock.slug))
       await page.getByTestId(TID.pdpQuote).click()
       await expect(page.getByTestId(TID.quoteForm)).toBeVisible()
       await fillSampleMessage(page.getByTestId(TID.quoteForm))
@@ -204,7 +210,7 @@ for (const id of concepts) {
     })
 
     test('contact rejects invalid data and accepts sample data', async ({ page }) => {
-      await page.goto(routes.contact)
+      await navigate(page, routes.contact)
       const form = page.getByTestId(TID.contactForm)
       const email = form.locator('[name="email"]')
       await email.fill('incorrect-email')
@@ -217,7 +223,7 @@ for (const id of concepts) {
     })
 
     test('keyboard can reach search and submit by reference @smoke', async ({ page }) => {
-      await page.goto(routes.home)
+      await navigate(page, routes.home)
       const input = page.getByTestId(TID.searchInput)
       const toggle = page.getByTestId(TID.searchToggle)
       for (let step = 0; step < 45; step++) {
@@ -237,10 +243,10 @@ for (const id of concepts) {
     })
 
     test('axe checks home, listing, PDP and populated cart', async ({ page }) => {
-      await page.goto(routes.home)
+      await navigate(page, routes.home)
       await revealSearch(page)
       await expectAccessible(page)
-      await page.goto(routes.category(fixtures.vehicle.categorySlug))
+      await navigate(page, routes.category(fixtures.vehicle.categorySlug))
       await expect(page.getByTestId(TID.productCard).first()).toBeVisible()
       await expectAccessible(page)
       await addFixture(page, routes)

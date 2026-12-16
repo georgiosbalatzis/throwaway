@@ -31,21 +31,23 @@ function Delivery({ shipping }: { shipping: Shipping }) {
   const { format, totals } = usePricing()
   return <section className="surface delivery">
     <h2><Truck size={23} aria-hidden />{c('delivery')}</h2>
+    <fieldset className="shipping-options"><legend className="sr-only">{c('delivery')}</legend>
+      {shipping.options.map((method) => {
+        const value = totals(items, { methodId: method.id, isPieria: shipping.pieria }).shippingCents
+        return <label key={method.id} className="ship-tile">
+          <input type="radio" name="shipping" data-testid={TID.shippingOption} value={method.id} checked={method.id === shipping.methodId} onChange={() => shipping.setMethod(method.id)} />
+          <span className="ship-eta">{method.estimate[locale]}</span>
+          <strong className="ship-name">{method.name[locale]}</strong>
+          <strong className="ship-price">{value === 0 ? c('freeShort') : format(value)}</strong>
+        </label>
+      })}
+    </fieldset>
     <div className="destination">
       <label>{c('destination')}<select name="country" value={shipping.country} onChange={(event) => shipping.setCountry(event.target.value as Country)}>
         <option value="GR">{c('gr')}</option><option value="CY">{c('cy')}</option>
       </select></label>
       {shipping.country === 'GR' && <label className="checkbox-line"><input type="checkbox" checked={shipping.pieria} onChange={(event) => shipping.setPieria(event.target.checked)} />{c('pieria')}</label>}
     </div>
-    <fieldset className="shipping-options"><legend className="sr-only">{c('delivery')}</legend>
-      {shipping.options.map((method) => {
-        const value = totals(items, { methodId: method.id, isPieria: shipping.pieria }).shippingCents
-        return <label key={method.id}>
-          <input type="radio" name="shipping" data-testid={TID.shippingOption} value={method.id} checked={method.id === shipping.methodId} onChange={() => shipping.setMethod(method.id)} />
-          <span><strong>{method.name[locale]}</strong><small>{method.estimate[locale]}</small></span><strong>{format(value)}</strong>
-        </label>
-      })}
-    </fieldset>
   </section>
 }
 

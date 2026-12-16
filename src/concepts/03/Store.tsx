@@ -3,8 +3,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { Tabs } from 'radix-ui'
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowRight, CarFront, ChevronDown, Grid2X2, Heart, House, MapPin, Menu, Search, ShoppingCart, Truck, UserRound, X } from 'lucide-react'
+import { ArrowRight, CarFront, ChevronDown, Grid2X2, Heart, House, MapPin, Menu, Search, ShoppingCart, Tag, Truck, UserRound, X } from 'lucide-react'
 import { BRAND } from '@/shared/config/brand'
 import { assetPath } from '@/shared/config/paths'
 import { CATEGORIES } from '@/shared/data/categories'
@@ -12,27 +13,31 @@ import { CATALOG_BRANDS, PRODUCTS } from '@/shared/data/catalog'
 import { VEHICLES, VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
 import { suggest } from '@/shared/domain/search'
 import { useAuth, useCart, usePriceDisplay, usePricing, useVehicle, useWishlist } from '@/shared/state'
+import type { Product } from '@/shared/domain/types'
 import { LabBar } from '@/shared/lab-bar/LabBar'
 import { TID } from '@/shared/testing/contract'
 import { Modal, NoticeProvider, productUrl, routes, useCopy } from './common'
 import { Cards, CompareProvider, volumeOf } from './Products'
 
 export function SearchBox({ primary = false }: { primary?: boolean }) {
-  const { c, locale } = useCopy()
+  const { c, t, locale } = useCopy()
   const router = useRouter()
   const id = useId()
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
+  const { unitPrice, format } = usePricing()
   const matches = open && query.trim().length > 1 ? suggest(query, 4) : null
   const listing = (value: string) => routes.search(value.trim()) + (scope ? '&category=' + encodeURIComponent(scope) : '')
-  const options = matches ? [
-    ...matches.products.filter((item) => !scope || item.categoryId === scope).map((item) => ({ name: item.title[locale], note: item.sku, href: productUrl(item) })),
-    ...matches.categories.slice(0, 2).map((item) => ({ name: item.name[locale], note: c('categories'), href: routes.category(item.slug) })),
-    ...matches.brands.slice(0, 1).map((brand) => ({ name: brand, note: c('make'), href: listing(brand) })),
-    ...matches.hints.map(({ query: code }) => ({ name: code, note: c('code'), href: listing(code) })),
-  ] : []
+  type Option = { name: string; note: string; href: string; product?: Product }
+  const groups: { key: string; label: string; items: Option[] }[] = matches ? [
+    { key: 'products', label: c('productsHead'), items: matches.products.filter((item) => !scope || item.categoryId === scope).map((item) => ({ name: item.title[locale], note: item.brand + ' · ' + item.sku, href: productUrl(item), product: item })) },
+    { key: 'categories', label: c('categories'), items: matches.categories.slice(0, 3).map((item) => ({ name: item.name[locale], note: '', href: routes.category(item.slug) })) },
+    { key: 'brands', label: c('brandsShort'), items: matches.brands.slice(0, 3).map((brand) => ({ name: brand, note: '', href: listing(brand) })) },
+    { key: 'codes', label: c('code'), items: matches.hints.map(({ query: code }) => ({ name: code, note: c('code'), href: listing(code) })) },
+  ].filter((group) => group.items.length > 0) : []
+  const options = groups.flatMap((group) => group.items)
   const expanded = open && options.length > 0
   function navigate(href: string) {
     setOpen(false)
@@ -73,10 +78,24 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
       onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(-1) }} />
     <button className="btn primary" type="submit" aria-label={c('search')}><Search size={20} aria-hidden />{!primary && <span>{c('search')}</span>}</button>
     {expanded && <ul className="suggestions" id={id} role="listbox" aria-label={c('search')} data-testid={primary ? TID.searchSuggestions : undefined}>
-      {options.map((option, index) => <li key={option.href + index} id={id + index} role="option" aria-selected={index === active}
-        data-testid={primary ? TID.searchSuggestion : undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => navigate(option.href)}>
-        <span>{option.name}</span><small>{option.note}</small>
-      </li>)}
+      {(() => {
+        let index = -1
+        return groups.map((group) => <li key={group.key} role="presentation" className="sg-group">
+          <span className="sg-label" aria-hidden>{group.label}</span>
+          <ul role="presentation">{group.items.map((option) => {
+            index += 1
+            const position = index
+            const { product } = option
+            return <li key={option.href + position} id={id + position} role="option" aria-selected={position === active} className={product ? 'sg-product' : 'sg-term'}
+              data-testid={primary ? TID.searchSuggestion : undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => navigate(option.href)}>
+              {product && <Image src={product.images[0]} alt="" width={44} height={44} sizes="44px" />}
+              <span className="sg-name"><span>{option.name}</span>{option.note && <small>{option.note}</small>}</span>
+              {product && <span className="sg-meta"><strong className="price">{format(unitPrice(product))}</strong><span className="stock" data-status={product.stock.status}><span className="stock-dot" aria-hidden />{t(product.stock.status)}</span></span>}
+              {!product && <ArrowRight size={15} aria-hidden />}
+            </li>
+          })}</ul>
+        </li>)
+      })()}
     </ul>}
   </form>
 }
@@ -116,9 +135,12 @@ export function VehiclePicker({ onApply }: { onApply?: () => void }) {
 
 function CategoryMenu({ mobile, open, onClose }: { mobile: boolean; open: boolean; onClose: () => void }) {
   const { c, locale, t } = useCopy()
+  const { unitPrice, format } = usePricing()
   const [category, setCategory] = useState(CATEGORIES[0])
   if (!open) return null
-  const featured = PRODUCTS.find((item) => item.categoryId === category.id)!
+  const inCategory = PRODUCTS.filter((item) => item.categoryId === category.id)
+  const featured = inCategory.filter((item) => item.isCurated).slice(0, 2)
+  const brands = [...new Set(inCategory.map((item) => item.brand))].sort().slice(0, 5)
   return <div id={mobile ? 'c03-mobile-menu' : 'c03-mega'} className={mobile ? 'mobile-menu' : 'mega'} data-testid={mobile ? TID.mobileMenu : undefined}>
     <div className="mega-index">
       {CATEGORIES.map((item) => <button key={item.id} aria-pressed={item.id === category.id} onClick={() => setCategory(item)}>{item.name[locale]}<ChevronDown size={16} aria-hidden /></button>)}
@@ -130,8 +152,13 @@ function CategoryMenu({ mobile, open, onClose }: { mobile: boolean; open: boolea
       {mobile && <Link href={routes.quickOrder} onClick={onClose}>{t('quickOrder')}</Link>}
     </div>
     {!mobile && <div className="mega-feature">
-      <Link href={productUrl(featured)} onClick={onClose}><Image src={featured.images[0]} alt="" width={100} height={100} sizes="100px" />{featured.title[locale]}</Link>
-      <Link href={routes.search(featured.brand)} onClick={onClose}>{featured.brand} <ArrowRight size={16} aria-hidden /></Link>
+      <h3>{c('featuredIn')}</h3>
+      {featured.map((item) => <Link key={item.sku} className="mega-product" href={productUrl(item)} onClick={onClose}>
+        <Image src={item.images[0]} alt="" width={56} height={56} sizes="56px" />
+        <span>{item.title[locale]}<strong className="price">{format(unitPrice(item))}</strong></span>
+      </Link>)}
+      <h3>{c('brandsIn')}</h3>
+      <p className="mega-brands">{brands.map((brand) => <Link key={brand} href={routes.search(brand)} onClick={onClose}>{brand}</Link>)}</p>
     </div>}
   </div>
 }
@@ -231,6 +258,7 @@ export function Store({ children }: { children: ReactNode }) {
   </CompareProvider></NoticeProvider>
 }
 
+const sellerTabs = [CATEGORIES[3], CATEGORIES[4], CATEGORIES[5]]
 const categoryTiles = [CATEGORIES[0], ...CATEGORIES[3].children!, CATEGORIES[4], CATEGORIES[1], CATEGORIES[5], ...CATEGORIES[2].children!, CATEGORIES[6]]
 
 export function Home() {
@@ -269,12 +297,22 @@ export function Home() {
           })}
         </div>
       </section>
-      {value.length > 0 && <section><div className="section-head"><h2>{c('value')}</h2><Link href={routes.category('engine-oils')}>{c('viewAll')} <ArrowRight size={17} aria-hidden /></Link></div><Cards products={value} /></section>}
-      {[CATEGORIES[3], CATEGORIES[4]].map((item) => <section key={item.id}>
-        <div className="section-head"><h2>{item.name[locale]}</h2><Link href={routes.category(item.slug)}>{c('viewAll')} <ArrowRight size={17} aria-hidden /></Link></div>
-        <Cards products={PRODUCTS.filter((product) => product.categoryId === item.id && product.isCurated).slice(0, 6)} />
-      </section>)}
-      <section><div className="section-head"><h2>{c('brands')}</h2></div><div className="brand-strip">{CATALOG_BRANDS.map((brand) => <Link key={brand} href={routes.search(brand)}>{brand}</Link>)}</div></section>
+      <section className="bestsellers">
+        <Tabs.Root defaultValue="value">
+          <div className="section-head"><h2>{c('bestSellers')}</h2>
+            <Tabs.List className="chip-tabs" aria-label={c('bestSellers')}>
+              {value.length > 0 && <Tabs.Trigger value="value"><Tag size={15} aria-hidden />{c('valueTab')}</Tabs.Trigger>}
+              {sellerTabs.map((item) => <Tabs.Trigger key={item.id} value={item.id}>{item.name[locale]}</Tabs.Trigger>)}
+            </Tabs.List>
+          </div>
+          {value.length > 0 && <Tabs.Content value="value"><Cards products={value} /></Tabs.Content>}
+          {sellerTabs.map((item) => <Tabs.Content key={item.id} value={item.id}>
+            <Cards products={PRODUCTS.filter((product) => product.categoryId === item.id && product.isCurated).slice(0, 6)} />
+            <Link className="tab-more" href={routes.category(item.slug)}>{c('viewAll')} · {item.name[locale]} <ArrowRight size={16} aria-hidden /></Link>
+          </Tabs.Content>)}
+        </Tabs.Root>
+      </section>
+      <section className="brand-section"><h2>{c('brands')}</h2><p className="brand-line">{CATALOG_BRANDS.map((brand) => <Link key={brand} href={routes.search(brand)}>{brand}</Link>)}</p></section>
       <div className="service-strip surface">
         <div><Truck size={23} aria-hidden /><div><strong>{c('dispatch')}</strong><p>{c('dispatchIntro')}</p></div></div>
         <div><ShoppingCart size={23} aria-hidden /><div><strong>{c('payment')}</strong><p>{t('simulated')}</p></div></div>

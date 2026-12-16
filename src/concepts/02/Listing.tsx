@@ -135,5 +135,5 @@ function ListingFallback() {
 }
 
 export function Listing({ slug }: { slug?: string }) {
-  return <Suspense fallback={<ListingFallback />}><ListingContent slug={slug} /></Suspense>
+  return <div className="listing-shell"><Suspense fallback={<ListingFallback />}><ListingContent slug={slug} /></Suspense></div>
 }

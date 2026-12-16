@@ -3,13 +3,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, GitCompareArrows, Grid2X2, Heart, List, ShoppingCart, SlidersHorizontal, X } from 'lucide-react'
 import { Tabs } from 'radix-ui'
 import { withBase } from '@/shared/config/paths'
 import { CATEGORIES, CATEGORY_BY_ID } from '@/shared/data/categories'
-import { PRODUCTS, PRODUCT_BY_SKU } from '@/shared/data/catalog'
-import { useProductBySlug } from '@/shared/data/useProductBySlug'
+import { PRODUCTS, PRODUCT_BY_SKU, PRODUCT_BY_SLUG } from '@/shared/data/catalog'
 import { VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
 import { maxQuantity } from '@/shared/domain/cart'
 import { addFilter, applyFilters, FACETS, getFacets, paginate, parseListingQuery, removeFilter, serializeListingQuery, SORTS, sortProducts, type Facet, type Filters, type ListingQuery } from '@/shared/domain/filters'
@@ -84,7 +83,7 @@ function ProductCard({ product, favorite = false }: { product: Product; favorite
   const volume = volumeOf(product)
   return <article className="product-card" data-testid={favorite ? TID.favoriteItem : TID.productCard} data-sku={product.sku}>
     <Link className="card-link" href={productUrl(product)} data-testid={TID.productCardLink}>
-      <div className="card-image"><Image src={product.images[0]} alt="" fill sizes="(max-width: 550px) 44vw, (max-width: 1050px) 25vw, 220px" /></div>
+      <div className="card-image"><Image src={product.images[0]} alt="" fill sizes="auto, (max-width: 660px) 44vw, (max-width: 1220px) 29vw, 220px" /></div>
       <div className="card-description">
         <small className="card-code">{product.brand} <span>·</span> {product.manufacturerRef}</small>
         <h3>{product.title[locale]}</h3>
@@ -128,6 +127,10 @@ const priceText = (cents?: number) => cents === undefined ? '' : String(cents / 
 const priceCents = (input: string) => input && Number.isFinite(Number(input)) ? Math.round(Number(input) * 100) : undefined
 
 export function Listing({ category }: { category?: Category }) {
+  return <div className="listing-shell"><Suspense fallback={<Loading />}><ListingContent category={category} /></Suspense></div>
+}
+
+function ListingContent({ category }: { category?: Category }) {
   const query = useSearchParams()
   const { c, t, locale } = useCopy()
   const { context, format } = usePricing()
@@ -318,7 +321,7 @@ export function Listing({ category }: { category?: Category }) {
 }
 
 export function ProductPage({ slug }: { slug: string }) {
-  const product = useProductBySlug(slug)
+  const product = PRODUCT_BY_SLUG.get(slug)
   return product ? <ProductDetail key={product.sku} product={product} /> : <Loading />
 }
 
@@ -341,7 +344,7 @@ function ProductDetail({ product }: { product: Product }) {
     <Crumbs current={product.title[locale]} parent={{ href: routes.category(category.slug), name: category.name[locale] }} />
     <div className="pdp-grid">
       <div className="gallery surface" data-testid={TID.pdpGallery}>
-        <div className="gallery-main"><Image data-testid={TID.pdpGalleryMain} src={product.images[image]} alt={product.title[locale]} fill sizes="(max-width: 760px) 92vw, 50vw" priority /></div>
+        <div className="gallery-main"><Image data-testid={TID.pdpGalleryMain} src={product.images[image]} alt={product.title[locale]} fill sizes="(max-width: 660px) min(325px, calc(100vw - 48px)), (min-width: 1200px) 560px, 49vw" preload={image === 0} loading={image === 0 ? undefined : 'eager'} fetchPriority={image === 0 ? 'high' : undefined} /></div>
         <div className="thumbs">{product.images.map((source, index) => <button key={source} type="button" aria-pressed={image === index} aria-label={c('image') + ' ' + (index + 1)}
           data-testid={TID.pdpGalleryThumb} onClick={() => setImage(index)}><Image src={source} alt="" width={56} height={56} sizes="56px" /></button>)}</div>
       </div>

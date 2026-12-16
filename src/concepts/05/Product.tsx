@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CATEGORY_BY_ID } from '@/shared/data/categories'
-import { useProductBySlug } from '@/shared/data/useProductBySlug'
+import { PRODUCT_BY_SLUG } from '@/shared/data/catalog'
 import { COMPATIBILITY_NOTICE, VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
 import { maxQuantity } from '@/shared/domain/cart'
 import type { Product } from '@/shared/domain/types'
@@ -65,7 +65,7 @@ function Record({ product }: { product: Product }) {
     <div className="record-heading"><p>{product.brand} · {product.sku}</p><h1 data-testid={TID.pdpTitle}>{product.title[locale]}</h1></div>
     <div className="record-grid">
       <section className="gallery" data-testid={TID.pdpGallery} aria-label={product.title[locale]}>
-        <div className="main-photo"><Photo testId={TID.pdpGalleryMain} product={product} index={image} sizes="(max-width: 760px) 100vw, 42vw" priority /></div>
+        <div className="main-photo"><Photo testId={TID.pdpGalleryMain} product={product} index={image} sizes="(max-width: 739px) 93.5vw, (max-width: 1599px) 47vw, 760px" priority={image === 0} /></div>
         <div className="thumbnails">{product.images.map((src, index) => <button key={src + index} type="button" data-testid={TID.pdpGalleryThumb} aria-pressed={image === index}
           aria-label={product.title[locale] + ' · ' + (index + 1)} onClick={() => setImage(index)}><Photo product={product} index={index} sizes="64px" decorative /></button>)}</div>
       </section>
@@ -117,7 +117,7 @@ function Record({ product }: { product: Product }) {
 }
 
 export default function ProductPage({ slug }: { slug: string }) {
-  const product = useProductBySlug(slug)
+  const product = PRODUCT_BY_SLUG.get(slug)
   const { w } = useCopy()
   return product ? <Record product={product} key={product.sku} /> : <p role="status">{w('loading')}</p>
 }

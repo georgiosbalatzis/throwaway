@@ -42,10 +42,10 @@ export function HomeView() {
         <div className="c4-hero-photos" aria-hidden={false}>
           <span className="c4-hero-rule" aria-hidden="true" />
           <div className="c4-hero-slab is-pit">
-            <Image src={photo('pit-garage')} alt={t('pitAlt')} width={1672} height={941} priority sizes="(max-width: 900px) 70vw, 42vw" className="c4-hero-img" />
+            <Image src={photo('pit-garage')} alt={t('pitAlt')} width={1672} height={941} preload fetchPriority="high" sizes="(min-width: 1024px) 37.8vw, 64vw" className="c4-hero-img" />
           </div>
           <div className="c4-hero-slab is-track">
-            <Image src={photo('hero-track')} alt={t('heroAlt')} width={1672} height={941} priority sizes="(max-width: 900px) 40vw, 26vw" className="c4-hero-img" />
+            <Image src={photo('hero-track')} alt={t('heroAlt')} width={1672} height={941} loading="eager" fetchPriority="low" sizes="(min-width: 1024px) 27vw, 46vw" className="c4-hero-img" />
           </div>
         </div>
         <div className="c4-wrap c4-hero-in">

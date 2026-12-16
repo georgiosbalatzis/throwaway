@@ -80,7 +80,7 @@ export function Photo({ product, index = 0, priority = false, sizes, decorative 
   product: Product; index?: number; priority?: boolean; sizes: string; decorative?: boolean; testId?: string
 }) {
   const { locale } = useCopy()
-  return <Image src={product.images[index] ?? product.images[0]} alt={decorative ? '' : product.title[locale]} width={800} height={800} data-testid={testId} sizes={sizes} priority={priority} />
+  return <Image src={product.images[index] ?? product.images[0]} alt={decorative ? '' : product.title[locale]} width={800} height={800} data-testid={testId} sizes={sizes} preload={priority} fetchPriority={priority ? 'high' : undefined} />
 }
 
 export function Quantity({ value, max, onChange, test, label }: {

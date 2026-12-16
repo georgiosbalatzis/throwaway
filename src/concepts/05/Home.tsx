@@ -58,7 +58,7 @@ export default function Home() {
       <div className="section-lead"><h2>{t('chooseVehicle')}</h2><p>{w('vehicleLead')}</p></div><VehiclePicker browse />
     </section>
     <section className="logistics block">
-      <div className="warehouse-photo"><Image src={assetPath('/images/concepts/05/pallet-prep.webp')} alt="" fill sizes="(max-width: 760px) 100vw, 52vw" /></div>
+      <div className="warehouse-photo"><Image src={assetPath('/images/concepts/05/pallet-prep.webp')} alt="" fill preload fetchPriority="high" sizes="(max-width: 739px) 93.5vw, (max-width: 1279px) 43vw, (max-width: 1599px) 39vw, 615px" /></div>
       <div><h2>{w('logistics')}</h2><p>{w('illustrative')}</p>
         <dl>{shippingOptions('GR', true).slice(0, 3).map((entry) => <div key={entry.id}><dt>{entry.name[locale]}</dt><dd>{entry.estimate[locale]}</dd></div>)}</dl>
         <StoreLink href={routes.contact} className="text-link">{t('contact')} <Icon name="arrow" /></StoreLink>

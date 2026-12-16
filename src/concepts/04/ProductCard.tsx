@@ -28,12 +28,15 @@ export function ProductCard({ product, feature = false, priority = false }: { pr
   const fits = vehicleId ? product.compatibility.includes(vehicleId) : false
   const tier = product.quantityBreaks[0]
   const title = product.title[locale]
+  const sizes = feature
+    ? '(max-width: 559px) 92vw, (max-width: 1279px) 46vw, 715px'
+    : `${priority ? '' : 'auto, '}(max-width: 559px) 116px, (max-width: 1023px) 46vw, (max-width: 1279px) 36vw, 300px`
 
   return (
     <article className={`c4-card${feature ? ' is-feature' : ''}${unavailable ? ' is-out' : ''}`} data-testid={TID.productCard} data-sku={product.sku}>
       <div className="c4-card-photo">
         <Image src={product.images[0]} alt="" width={feature ? 640 : 360} height={feature ? 640 : 360}
-          sizes={feature ? '(max-width: 760px) 90vw, 40vw' : '(max-width: 760px) 45vw, 22vw'} priority={priority} className="c4-card-img" />
+          sizes={sizes} priority={priority} className="c4-card-img" />
         {fits && <span className="c4-fit">{t('fits')}</span>}
       </div>
       <p className="c4-card-band"><b className="c4-card-num">{numeral.big}</b>{numeral.small && <span>{numeral.small}</span>}</p>

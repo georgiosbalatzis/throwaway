@@ -203,6 +203,7 @@
 .c03 .fit { color: var(--blue-deep); font-weight: 650; }
 .c03 .card-controls { display: flex; gap: .28rem; margin-top: .65rem; }
 .c03 .card-controls .btn { flex: 1; font-size: .83rem; padding-inline: .3rem; }
+.c03 .listing-shell { min-block-size: 100svh; }
 .c03 .listing-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: .95rem; align-items: start; }
 .c03 .listing .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .c03 .filters { padding: .75rem; }

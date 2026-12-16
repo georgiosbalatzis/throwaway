@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { ArrowLeft, ArrowRight, SlidersHorizontal, X } from 'lucide-react'
-import { useEffect, useRef, useSyncExternalStore, type ComponentProps, type FormEvent } from 'react'
+import { Suspense, useEffect, useRef, useSyncExternalStore, type ComponentProps, type FormEvent } from 'react'
 import { withBase } from '@/shared/config/paths'
 import { ALL_CATEGORIES, CATEGORY_BY_ID } from '@/shared/data/categories'
 import { PRODUCTS } from '@/shared/data/catalog'
@@ -14,7 +14,7 @@ import { usePricing, useVehicle } from '@/shared/state'
 import { TID } from '@/shared/testing/contract'
 import type { Stock } from '@/shared/domain/types'
 import { ProductLedger } from './ProductLedger'
-import { ButtonLink, cycleDialogFocus, PageHeading, VehicleCurrent, routes, useCopy } from './ui'
+import { ButtonLink, cycleDialogFocus, Loading, PageHeading, VehicleCurrent, routes, useCopy } from './ui'
 
 function FacetCheckbox({ selected, ...props }: ComponentProps<'input'> & { selected: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
@@ -34,6 +34,10 @@ function subscribeToDesktop(change: () => void) {
 }
 
 export function Listing({ slug }: { slug?: string }) {
+  return <div className="listing-shell"><Suspense fallback={<Loading />}><ListingContent slug={slug} /></Suspense></div>
+}
+
+function ListingContent({ slug }: { slug?: string }) {
   const { c, t, locale } = useCopy()
   const params = useSearchParams()
   const { vehicleId } = useVehicle()

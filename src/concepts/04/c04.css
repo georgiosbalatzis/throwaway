@@ -336,6 +336,7 @@
   .c4-subcats a::before { content: ''; position: absolute; inset: 0; border: 2px solid var(--line-d); transform: skewX(-12deg); }
   .c4-subcats a:hover::before { border-color: #fff; }
   .c4-subcats a[aria-current='page']::before { background: var(--red); border-color: var(--red); }
+  .c4-listing-shell { min-block-size: 100svh; }
   .c4-listing-grid { display: grid; gap: 20px; padding-block: 12px 72px; margin-top: calc(var(--cut) * -0.4); position: relative; }
   .c4-filter-toggle { width: 100%; justify-content: center; }
   .c4-filter-panel { display: none; margin-top: 14px; background: #fff; padding: 8px 18px 18px; }

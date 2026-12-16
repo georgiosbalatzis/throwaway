@@ -169,6 +169,7 @@
 .c01 .subcategory-links { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-bottom: 15px; }
 .c01 .subcategory-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 10px; border: var(--line); background: var(--white); }
 .c01 .subcategory-links a[aria-current] { border-color: var(--steel); }
+.c01 .listing-shell { min-block-size: 100svh; }
 .c01 .listing-grid { display: grid; min-width: 0; gap: 14px; }
 .c01 .filter-toggle { justify-self: start; }
 .c01 .facet-panel { min-width: 0; align-self: start; border: var(--line); background: var(--white); }

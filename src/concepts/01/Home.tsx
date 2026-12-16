@@ -73,7 +73,7 @@ function HeroPlate() {
   const pricing = usePricing()
   const callouts = [catalog[1], catalog[0], catalog[3]]
   return <figure className="hero-plate">
-    <Image src={assetPath('/images/concepts/01/hero-flatlay.webp')} alt={c('figure')} fill priority sizes="(min-width: 1280px) 57vw, (min-width: 900px) 52vw, 100vw" />
+    <Image src={assetPath('/images/concepts/01/hero-flatlay.webp')} alt={c('figure')} fill preload fetchPriority="high" sizes="(min-width: 1632px) 896px, (min-width: 1200px) calc(58.33vw - 56px), (min-width: 900px) calc(58.33vw - 37px), (min-width: 700px) calc(58.33vw - 28px), (min-width: 650px) calc(100vw - 48px), calc(100vw - 32px)" />
     <svg viewBox="0 0 900 506" preserveAspectRatio="xMidYMid slice" className="leaders" aria-hidden="true">
       <path d="M91 125H119l39-31h67M425 409v-32l32-32v-42M802 164h-28l-31 34h-50" />
       <circle cx="225" cy="94" r="4" /><circle cx="457" cy="303" r="4" /><circle cx="693" cy="198" r="4" />

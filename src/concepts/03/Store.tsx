@@ -295,7 +295,7 @@ export function Home() {
         </div>
       </div>
       <Link className="dispatch" href={routes.cart}>
-        <Image src={assetPath('/images/concepts/03/van-dispatch.webp')} alt="" fill sizes="(max-width: 760px) 100vw, 36vw" priority />
+        <Image src={assetPath('/images/concepts/03/van-dispatch.webp')} alt="" fill sizes="(max-width: 660px) calc(100vw - 26px), (max-width: 850px) 38vw, (min-width: 1592px) 563px, 36vw" preload fetchPriority="high" />
         <div><Truck size={22} aria-hidden /><h2>{c('dispatch')}</h2><p>{c('dispatchIntro')}</p><ArrowRight className="dispatch-arrow" size={22} aria-hidden /></div>
       </Link>
     </div></section>

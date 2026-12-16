@@ -50,36 +50,51 @@ export function Contact() {
 }
 
 export function Account() {
-  const { c, t } = useCopy()
+  const { c, t, locale } = useCopy()
   const { isPro, loginAsDemoPro, logout, account } = useAuth()
   const [quote, setQuote] = useState(false)
   const { cart } = useCart()
+  const { orders, previousOrders, repeat } = useOrders()
+  const { lists } = useSavedLists()
+  const { quotes } = useQuotes()
+  const { format } = usePricing()
+  const notice = useNotice()
+  const last = [...orders, ...previousOrders][0]
+  const counts = { orders: orders.length + previousOrders.length, quotes: quotes.length, invoices: DEMO_PRO_ACCOUNT.invoices.length, lists: lists.length }
   return <div className="wrap page-space">
-    <Crumbs current={c('account')} /><h1>{c('account')}</h1>
+    <Crumbs current={c('account')} /><h1>{isPro ? c('myStore') : c('account')}</h1>
     {!isPro ? <div className="account-entry">
-      <section className="surface form-panel"><h2>{c('guest')}</h2><p>{c('guestIntro')}</p><Link className="btn" href={routes.search()}>{c('continue')} <ArrowRight size={17} aria-hidden /></Link></section>
       <section className="pro-welcome"><BriefcaseBusiness size={30} aria-hidden /><h2>{t('proAccount')}</h2><p>{c('tradeIntro')}</p>
+        <p className="benefits">{c('proBenefits')}</p>
         <button className="btn primary" data-testid={TID.proLogin} onClick={loginAsDemoPro}>{c('demoLogin')} <ArrowRight size={17} aria-hidden /></button>
       </section>
+      <section className="guest-strip"><div><h2>{c('guest')}</h2><p>{c('guestIntro')}</p></div><Link className="btn" href={routes.search()}>{c('continue')} <ArrowRight size={17} aria-hidden /></Link></section>
       <div className="guest-history"><History /></div>
     </div> : <>
       <section className="pro-welcome account-banner">
         <BriefcaseBusiness size={32} aria-hidden /><div><h2 data-testid={TID.accountCompany}>{account?.company}</h2><p>{c('sample')} · {c('trade')}</p></div>
         <button className="btn" data-testid={TID.proLogout} onClick={logout}>{c('logout')}</button>
       </section>
-      <Tabs.Root className="surface account-tabs" defaultValue="orders">
-        <Tabs.List className="tablist" aria-label={c('account')}>
-          {(['orders', 'lists', 'invoices', 'quotes'] as const).map((tab) => <Tabs.Trigger value={tab} key={tab}>{c(tab)}</Tabs.Trigger>)}
-        </Tabs.List>
-        <Tabs.Content value="orders"><History /></Tabs.Content>
-        <Tabs.Content value="lists"><Lists /></Tabs.Content>
-        <Tabs.Content value="invoices"><Invoices /></Tabs.Content>
-        <Tabs.Content value="quotes"><Quotes onOpen={() => setQuote(true)} /></Tabs.Content>
-      </Tabs.Root>
-      <div className="account-shortcuts">
-        <Link className="btn primary" href={routes.quickOrder}><ClipboardList size={18} aria-hidden />{t('quickOrder')}</Link>
-        <button className="btn" data-testid={TID.quoteRequest} onClick={() => setQuote(true)}>{t('requestQuote')}</button>
+      <div className="account-tiles">
+        <section className="surface tile-last"><h2>{c('lastOrder')}</h2>
+          {last ? <><p><strong>{last.id}</strong> · {formatDate(last.date, locale)}</p><p className="tile-figure">{format(last.totalCents)}</p>
+            <button className="btn primary" onClick={() => { const result = repeat(last); notice(c(result.skipped.length || result.adjusted.length ? 'adjusted' : 'added')) }}><RotateCcw size={17} aria-hidden />{c('repeatLast')}</button></>
+            : <p>{c('noOrders')}</p>}
+        </section>
+        <Link className="surface tile-link" href={routes.quickOrder}><ClipboardList size={24} aria-hidden /><strong>{t('quickOrder')}</strong><small>{c('quickInput')}</small></Link>
+        <button className="surface tile-link" data-testid={TID.quoteRequest} onClick={() => setQuote(true)}><FileText size={24} aria-hidden /><strong>{t('requestQuote')}</strong><small>{counts.quotes} {c('quotes').toLocaleLowerCase(locale)}</small></button>
       </div>
+      <Tabs.Root className="account-tabs" defaultValue="orders" orientation="vertical">
+        <Tabs.List className="side-tabs" aria-label={c('account')}>
+          {(['orders', 'quotes', 'invoices', 'lists'] as const).map((tab) => <Tabs.Trigger value={tab} key={tab}>{c(tab)}<span className="tab-count">{counts[tab]}</span></Tabs.Trigger>)}
+        </Tabs.List>
+        <div className="surface tab-pane">
+          <Tabs.Content value="orders"><History /></Tabs.Content>
+          <Tabs.Content value="quotes"><Quotes onOpen={() => setQuote(true)} /></Tabs.Content>
+          <Tabs.Content value="invoices"><Invoices /></Tabs.Content>
+          <Tabs.Content value="lists"><Lists /></Tabs.Content>
+        </div>
+      </Tabs.Root>
     </>}
     <Modal open={quote} onOpenChange={setQuote} title={t('requestQuote')}><MessageForm quoteLines={cart} /></Modal>
   </div>

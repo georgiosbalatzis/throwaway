@@ -43,3 +43,9 @@
 - The PDP uses a mobile buy bar with the current price, VAT mode and cart feedback. The bar yields to the in-page button when that button is visible. The pairing section uses curated products for the same service task, such as an oil filter and gloves for an oil change or contact cleaner and gloves for a battery change. The PDP prompts customers to check compatibility.
 - Listing facets put single-value groups last. Search supports arrow navigation and Escape restores focus to the mobile search toggle after dismissing suggestions. Dialog focus management stays with Radix. Touch controls have larger targets, the lab control sits in the footer on narrow screens, and reduced motion disables transitions and entrances.
 - Checked TypeScript and ESLint and exported the site with Webpack using cached font assets after the standard build failed to reach Google Fonts. Checked complement mappings against all 1,011 catalog products. The screenshots in `artifacts/refine/04-p2/` are checkpoint evidence. The final responsive sweep, screenshot confirmation and Playwright contract remain pending because the sandbox blocked localhost browser access and the approval request failed.
+
+## Pass 2 QA
+
+- Restored the standard horizontal gutter on empty cart and checkout states at all widths.
+- Stacked the populated cart and used the compact order-board layout at tablet widths to give delivery controls and order details room to read.
+- The sweep's seed query parameters do not populate this concept's cart or professional session; those states were also checked by adding a product and signing in through the interface.

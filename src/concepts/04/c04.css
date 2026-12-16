@@ -368,7 +368,8 @@
   .c4-page-n:hover { border-color: var(--ink); }
   .c4-page-n[aria-current='page'] { background: var(--ink); color: #fff; transform: skewX(-10deg); }
   .c4-empty, .c4-cart-empty { background: #fff; padding: 36px 24px; position: relative; }
-  .c4-cart-empty { margin-block: 24px 72px; background: transparent; padding: 24px 0 0; }
+  .c4-cart-empty { margin-block: 24px 72px; background: transparent; padding-block: 24px 0; }
+  .c4-wrap.c4-cart-empty { padding-inline: var(--gutter); }
   .c4-empty-big { font-family: var(--font-display), sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; margin-bottom: 10px; }
   .c4-empty-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; padding-left: 6px; }
 
@@ -657,8 +658,6 @@
 }
 @media (min-width: 768px) {
   .c04 {
-    .c4-board-row { grid-template-columns: minmax(95px, 1fr) minmax(115px, 1fr) minmax(0, 2.5fr) max-content max-content; align-items: center; }
-    .c4-board-lines { grid-column: auto; }
     .c4-strip-msg { display: block; }
     .c4-search { display: flex; }
     .c4-search-toggle { display: none; }
@@ -675,7 +674,6 @@
     .c4-grid > li.is-feature { grid-column: span 2; grid-row: span 2; }
     .c4-is-feature .c4-card-photo, .c4-grid > li.is-feature .c4-card-photo { aspect-ratio: auto; flex: 1; min-height: 320px; }
     .c4-grid > li.is-feature .c4-card-body { flex: 0 0 auto; }
-    .c4-cart-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
     .c4-pdp-body { grid-template-columns: 1.3fr 1fr; }
     .c4-acc-head-in { grid-template-columns: 1fr auto; }
     .c4-acc-stats { grid-column: 1; }
@@ -684,6 +682,8 @@
 }
 @media (min-width: 1024px) {
   .c04 {
+    .c4-board-row { grid-template-columns: minmax(95px, 1fr) minmax(115px, 1fr) minmax(0, 2.5fr) max-content max-content; align-items: center; }
+    .c4-board-lines { grid-column: auto; }
     .c4-strip-in { min-height: 34px; }
     .c4-lang button, .c4-vat { min-height: 34px; min-width: 34px; }
     .c4-main-in { grid-template-columns: auto minmax(260px, 1fr) minmax(200px, 290px) auto; grid-template-areas: 'logo search garage icons'; }

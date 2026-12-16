@@ -31,8 +31,10 @@ export const CONCEPTS: Concept[] = [
   {
     id: '03', slug: 'automotive-marketplace',
     name: { el: 'Αγορά Ανταλλακτικών', en: 'Automotive Marketplace' },
-    palette: ['#102A43', '#0066CC', '#FF6B00', '#F5F7FA'],
-    fonts: { display: '', text: '' }, descriptionEl: '', descriptionEn: '',
+    palette: ['#102A43', '#0066CC', '#FF6B00', '#F5F7FA', '#136B43'],
+    fonts: { display: 'Roboto Condensed', text: 'Roboto' },
+    descriptionEl: 'Η πιο άμεση διαδρομή από το «χρειάζομαι» στο καλάθι: κεντρική αναζήτηση, καθαρή τιμή, διαθεσιμότητα και χρόνος παράδοσης σε κάθε προϊόν.',
+    descriptionEn: 'The most direct route from "I need it" to the cart: central search, with clear price, stock and delivery time on every product.',
   },
   {
     id: '04', slug: 'racing-dna',
@@ -43,7 +45,9 @@ export const CONCEPTS: Concept[] = [
   {
     id: '05', slug: 'professional-supply-platform',
     name: { el: 'Επαγγελματική Πλατφόρμα Προμηθειών', en: 'Professional Supply Platform' },
-    palette: ['#103C37', '#176F61', '#D7F348', '#F6F8F5'],
-    fonts: { display: '', text: '' }, descriptionEl: '', descriptionEn: '',
+    palette: ['#103C37', '#176F61', '#D7F348', '#F6F8F5', '#E7EFEA'],
+    fonts: { display: 'IBM Plex Sans', text: 'IBM Plex Sans' },
+    descriptionEl: 'Ο χώρος προμηθειών του συνεργείου: αναζήτηση με κωδικό, γρήγορη παραγγελία, λίστες και επανάληψη παραγγελιών, με σαφή διάκριση λιανικής και επαγγελματικής χρήσης.',
+    descriptionEn: "The workshop's purchasing workspace: search by part number, quick order, saved lists and repeat orders, with a clear split between retail and professional use.",
   },
 ]

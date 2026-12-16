@@ -67,7 +67,9 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
       event.preventDefault()
       setDismissed(false)
       const direction = event.key === 'ArrowDown' ? 1 : -1
-      setActive(active < 0 && direction < 0 ? options.length - 1 : (active + direction + options.length) % options.length)
+      const next = active < 0 && direction < 0 ? options.length - 1 : (active + direction + options.length) % options.length
+      setActive(next)
+      requestAnimationFrame(() => document.getElementById(`c02-option-${next}`)?.scrollIntoView({ block: 'nearest' }))
     } else if (event.key === 'Escape' && open) {
       event.preventDefault()
       setDismissed(true)
@@ -81,7 +83,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
     }}>
       <label htmlFor="c02-search">{c('searchHelp')}</label>
       <div className="search-field">
-        <input id="c02-search" data-initial-focus data-testid={TID.searchInput} role="combobox"
+        <input id="c02-search" name="q" spellCheck={false} data-initial-focus data-testid={TID.searchInput} role="combobox"
           aria-autocomplete="list" aria-expanded={open} aria-controls={open ? 'c02-options' : undefined}
           aria-activedescendant={open && active >= 0 ? `c02-option-${active}` : undefined}
           autoComplete="off" type="search" value={query} onChange={(event) => {

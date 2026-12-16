@@ -19,7 +19,7 @@ function MessageForm({ quote = false, lines = [] }: { quote?: boolean; lines?: C
       const fields = new FormData(event.currentTarget)
       const message = String(fields.get('message') ?? '').trim()
       if (!message) return
-      setSubmitted(quote ? requestQuote(lines, message).id : c('contactDone'))
+      setSubmitted(quote ? requestQuote(lines, message).id : 'contact')
       event.currentTarget.reset()
     }}>
       {!quote && <label>{c('name')}<input name="name" required maxLength={100} /></label>}
@@ -28,7 +28,7 @@ function MessageForm({ quote = false, lines = [] }: { quote?: boolean; lines?: C
         event.target.setCustomValidity(event.target.value && !event.target.value.trim() ? t('required') : '')
       }} /></label>
       <button className="button primary" type="submit" data-testid={quote ? TID.quoteSubmit : TID.contactSubmit}>{quote ? t('requestQuote') : c('send')}</button>
-      <p className="feedback" role="status" hidden={!submitted} data-testid={quote ? TID.quoteSuccess : TID.contactSuccess}>{quote ? `${c('quoteDone')} ${submitted}` : submitted}</p>
+      <p className="feedback" role="status" hidden={!submitted} data-testid={quote ? TID.quoteSuccess : TID.contactSuccess}>{quote ? `${c('quoteDone')} ${submitted}` : c('contactDone')}</p>
     </form>
   </>
 }

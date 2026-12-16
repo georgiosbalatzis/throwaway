@@ -98,7 +98,7 @@ export function Checkout() {
           <ShippingControls />
           <Totals />
           {orderError && <p role="alert" className="field-error">{c('orderError')}</p>}
-          <button type="submit" className="button primary" disabled={placing} data-testid={TID.checkoutSubmit}>{c('placeOrder')}</button>
+          <button type="submit" className="button primary" disabled={placing} data-testid={TID.checkoutSubmit}>{c(placing ? 'placingOrder' : 'placeOrder')}</button>
         </aside>
       </form>}
   </Page>

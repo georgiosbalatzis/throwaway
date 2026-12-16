@@ -142,7 +142,7 @@ export default function Listing({ slug }: { slug?: string }) {
         <details><summary>{w('vehicle')}</summary><VehiclePicker currentMarker={false}
           onApply={(value) => update({ filters: { ...filters, vehicle: [value] } })}
           onClear={() => update({ filters: { ...filters, vehicle: undefined } })} /></details>
-        {FACETS.filter((facet) => facet !== 'vehicle' && facets[facet].length > 0).map((facet) => <details key={facet} open={facet === 'brand' || facet === 'availability' ? true : undefined}>
+        {FACETS.filter((facet) => facet !== 'vehicle' && facets[facet].length > 0).sort((a, b) => Number(facets[a].length === 1) - Number(facets[b].length === 1)).map((facet) => <details key={facet} open={facet === 'brand' || facet === 'availability' ? true : undefined}>
           <summary>{w(facet)}</summary><div className="facet-options">{facets[facet].map(({ value, count }) => <label key={value}>
             <input type="checkbox" data-testid={TID.filterOption} data-facet={facet} data-value={value}
               key={String(filters[facet]?.includes(value) ?? false)} defaultChecked={filters[facet]?.includes(value) ?? false} onChange={(event) => update({ filters: event.target.checked ? addFilter(filters, facet, value) : removeFilter(filters, facet, value) })} />

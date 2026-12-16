@@ -41,3 +41,11 @@ Strong at repeat purchasing and precision lookups; visually restrained, so less 
 - Cart delivery: a method table (method, estimate, cost) with the selected row marked, and the Pieria option as a modifier below it.
 - Search suggestions: grouped (Είδη, Κατηγορία, Μάρκα, Κωδικός) with thumbnails, price and stock for products, category icons, and a keyboard hint footer.
 - Account: sections follow the sidebar order in a dashboard grid (orders + lists, invoices + fleet, quotes) with table headers on orders and invoices; the mobile workspace tab strip fades at the right edge.
+
+## Pass 2 refinement (interaction, responsive, accessibility, polish)
+
+- Header at 768-1023 px: the "Γρήγορη παραγγελία" shortcut collapses to a bolt icon (label kept for screen readers) so the search field keeps its full placeholder; the label returns at 1024 px.
+- Disabled buttons use a distinct dashed outline with muted text and a not-allowed cursor instead of plain 0.63 opacity.
+- Filters: facets with a single value render after multi-value facets; the count no longer wraps ("Περιορισμένο απόθεμα" fits at 1280 and 1440 via a wider sidebar and tighter gaps).
+- Mobile PDP: a sticky buy bar (price, VAT note, add to cart) appears below 740 px once the main add button scrolls out of view; the pro quick-order bar is hidden on PDPs so the two never stack.
+- No "combine with" section exists in this concept, so nothing to relabel. Sweep at 360-1920 px found no horizontal overflow and no touch targets under 44 px below 768 px.

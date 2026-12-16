@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import { COMMERCE } from '@/shared/i18n'
 import { useLocale } from '@/shared/i18n/LocaleProvider'
 import { shippingOptions, type ShippingMethodId } from '@/shared/data/shipping'
-import type { Country, Product } from '@/shared/domain/types'
+import type { Country, Localized, Product } from '@/shared/domain/types'
 import { copy, type CopyKey } from './copy'
 
 export function useT() {
@@ -22,10 +22,15 @@ export function stockText(product: Product, locale: 'el' | 'en') {
   return base
 }
 
+export function specValue(value: string | Localized, locale: 'el' | 'en') {
+  if (typeof value !== 'string') return value[locale]
+  return locale === 'el' ? value.replace(' · concentrate', ' · συμπυκνωμένο') : value
+}
+
 /** The big graphic numeral for a product: viscosity, capacity, size, grade. */
 export function specNumeral(product: Product, locale: 'el' | 'en' = 'el'): { big: string; small: string } {
   const raw = product.specs[0]?.value
-  const detail = typeof raw === 'string' ? raw : raw?.en ?? ''
+  const detail = specValue(raw ?? '', locale)
   const parts = detail.split(' · ')
   const viscosity = product.tags.find((tag) => /^\d{1,2}W(?:-\d{2})?$/.test(tag))
   if (viscosity) return { big: viscosity, small: parts.filter((part) => part !== viscosity).join(' · ') }

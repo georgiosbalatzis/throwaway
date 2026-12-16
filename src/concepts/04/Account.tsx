@@ -1,13 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { PRODUCT_BY_SKU } from '@/shared/data/catalog'
 import { COMMERCE, formatDate } from '@/shared/i18n'
 import { useAuth, useCart, useOrders, usePricing, useQuotes, useSavedLists, useVehicle } from '@/shared/state'
-import type { CartLine } from '@/shared/domain/types'
+import type { CartLine, Localized } from '@/shared/domain/types'
 import { conceptRoutes, TID } from '@/shared/testing/contract'
-import { vehicleLabel } from './Garage'
+import { GarageSelector, vehicleLabel } from './Garage'
 import { QuoteForm } from './QuoteForm'
 import { useT } from './hooks'
 
@@ -29,9 +29,14 @@ export function AccountView() {
   const { quotes } = useQuotes()
   const lists = useSavedLists()
   const cart = useCart()
-  const { vehicleId } = useVehicle()
-  const [message, setMessage] = useState('')
+  const { vehicleId, clearVehicle } = useVehicle()
+  const [feedback, setFeedback] = useState<{ list: Localized } | { added: number; skipped: number }>()
+  const message = feedback && ('list' in feedback
+    ? t('listAdded').replace('{name}', feedback.list[locale])
+    : `${t('repeated').replace('{n}', String(feedback.added))}${feedback.skipped ? ` ${t('skipped').replace('{n}', String(feedback.skipped))}` : ''}`)
   const [rfq, setRfq] = useState(false)
+  const [editingVehicle, setEditingVehicle] = useState(false)
+  const editVehicle = useRef<HTMLButtonElement>(null)
   const info = vehicleLabel(vehicleId)
 
   if (!isPro || !account) {
@@ -86,26 +91,49 @@ export function AccountView() {
       <div className="c4-wrap c4-acc-body">
         <p role="status" className="c4-notice is-ok" hidden={!message}>{message} {message && <Link href={R.cart}>{t('viewCart')}</Link>}</p>
 
-        <section aria-labelledby="c4-gar-h" className="c4-block">
-          <h2 id="c4-gar-h" className="c4-h2">{t('garagePlates')}</h2>
-          {info ? (
-            <ul className="c4-plates">
-              <li className="c4-vplate is-current">
-                <span className="c4-vplate-k">{t('garage')}</span>
+        <div className="c4-garage-workspace">
+          <section aria-labelledby="c4-gar-h" className="c4-garage-bay">
+            <h2 id="c4-gar-h" className="c4-h2">{t('garagePlates')}</h2>
+            {info ? (
+              <div className="c4-vplate">
+                <span className="c4-vplate-k">{t('activeVehicle')}</span>
                 <b>{info.make} {info.model}</b>
                 <span>{info.engine} · {info.years[0]}–{info.years[1]}</span>
-              </li>
-            </ul>
-          ) : (
-            <div className="c4-plate-empty">
-              <p>{t('garagePlateEmpty')}</p>
-              <Link href={R.home} className="c4-btn c4-btn-ghost c4-btn-sm"><span>{t('garageHome')}</span></Link>
+              </div>
+            ) : <p className="c4-plate-empty">{t('garagePlateEmpty')}</p>}
+            <div className="c4-garage-actions">
+              <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" aria-expanded={editingVehicle} ref={editVehicle}
+                aria-controls="c4-account-vehicle" onClick={() => setEditingVehicle(!editingVehicle)}>
+                <span>{info ? t('changeVehicle') : t('garageHome')}</span>
+              </button>
+              {info && <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { clearVehicle(); editVehicle.current?.focus() }}><span>{t('removeVehicle')}</span></button>}
             </div>
-          )}
-        </section>
+            <div id="c4-account-vehicle" hidden={!editingVehicle}>
+              {editingVehicle && <GarageSelector headingId="c4-gar-h" />}
+            </div>
+          </section>
+
+          <section aria-labelledby="c4-list-h" className="c4-kit-bay">
+            <h2 id="c4-list-h" className="c4-h2">{t('kitHistory')}</h2>
+            {lists.lists.length === 0 && <p className="c4-small">{t('noLists')}</p>}
+            <ul className="c4-rows c4-kitcards">
+              {lists.lists.map((list) => (
+                <li key={list.id} className="c4-row" data-testid={TID.savedList}>
+                  <h3>{list.name[locale]}</h3>
+                  <ul className="c4-kit-parts">
+                    {list.lines.map(({ sku, qty }) => (
+                      <li key={sku}><b>{qty}×</b><span>{PRODUCT_BY_SKU.get(sku)?.title[locale] ?? sku}</span></li>
+                    ))}
+                  </ul>
+                  <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { lists.addToCart(list.id); setFeedback({ list: list.name }) }}><span>{t('addList')}</span></button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         <section aria-labelledby="c4-ord-h" className="c4-block">
-          <h2 id="c4-ord-h" className="c4-h2">{t('orders')}</h2>
+          <h2 id="c4-ord-h" className="c4-h2">{t('pitBoard')}</h2>
           <ul className="c4-rows c4-board" data-testid={TID.accountOrders}>
             {[...orders, ...previousOrders].map((order) => (
               <li key={order.id} className="c4-row c4-board-row">
@@ -116,28 +144,16 @@ export function AccountView() {
                 <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" data-testid={TID.repeatOrder} data-order-id={order.id} disabled={order.status === 'cancelled'}
                   onClick={() => {
                     const result = repeat(order)
-                    setMessage(`${t('repeated').replace('{n}', String(result.lines.length))}${result.skipped.length ? ` ${t('skipped').replace('{n}', String(result.skipped.length))}` : ''}`)
+                    setFeedback({ added: result.lines.length, skipped: result.skipped.length })
                   }}><span>{t('repeat')}</span></button>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="c4-list-h" className="c4-block">
-          <h2 id="c4-list-h" className="c4-h2">{t('lists')}</h2>
-          <ul className="c4-rows c4-kitcards">
-            {lists.lists.map((list) => (
-              <li key={list.id} className="c4-row" data-testid={TID.savedList}>
-                <div className="c4-row-main"><p><b>{list.name[locale]}</b></p><p className="c4-small">{lineSummary(list.lines, locale)}</p></div>
-                <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" onClick={() => { lists.addToCart(list.id); setMessage(t('listAdded').replace('{name}', list.name[locale])) }}><span>{t('addList')}</span></button>
-              </li>
-            ))}
-            {lists.lists.length === 0 && <li className="c4-small">{t('noLists')}</li>}
-          </ul>
-        </section>
-
         <section aria-labelledby="c4-q-h" className="c4-block">
           <h2 id="c4-q-h" className="c4-h2">{t('quotes')}</h2>
+          {quotes.length === 0 && <p className="c4-small">{t('noQuotes')}</p>}
           <ul className="c4-rows">
             {quotes.map((quote) => (
               <li key={quote.id} className="c4-row">

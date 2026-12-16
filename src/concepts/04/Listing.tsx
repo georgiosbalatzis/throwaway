@@ -151,21 +151,14 @@ function ListingInner({ slug, searchMode }: { slug?: string; searchMode?: boolea
           </button>
           <div id="c4-filter-panel" data-testid={TID.filterPanel} className={`c4-filter-panel${panelOpen ? ' is-open' : ''}`}
             onKeyDown={(event) => { if (event.key === 'Escape' && panelOpen) { setPanelOpen(false); toggle.current?.focus() } }}>
-            {vehicleId && vInfo && (
-              <fieldset className="c4-fieldset">
-                <legend>{t('garage')}</legend>
-                <label className="c4-check">
-                  <input type="checkbox" data-testid={TID.filterOption} data-facet="vehicle" data-value={vehicleId} checked={vehicleOn}
-                    onChange={(event) => toggleFacet('vehicle', vehicleId, event.target.checked)} />
-                  <span>{t('onlyFits')} <b>{vInfo.make} {vInfo.model}</b></span>
-                </label>
-              </fieldset>
-            )}
-            {facetOrder.map((facet) => ({ facet, entries: facets[facet].filter((entry) => entry.count > 0 || (lq.filters[facet] ?? []).includes(entry.value)) }))
+            {facetOrder
+              .map((facet) => ({
+                facet,
+                entries: facets[facet].filter((entry) => entry.count > 0 || (lq.filters[facet] ?? []).includes(entry.value)),
+              }))
               .filter(({ entries }) => entries.length > 0)
               .sort((a, b) => Number(a.entries.length === 1) - Number(b.entries.length === 1))
-              .map(({ facet, entries }) => {
-              return (
+              .map(({ facet, entries }) => (
                 <fieldset className="c4-fieldset" key={facet}>
                   <legend>{t(`facet_${facet}` as 'facet_brand')}</legend>
                   {entries.slice(0, 14).map((entry) => (
@@ -177,8 +170,17 @@ function ListingInner({ slug, searchMode }: { slug?: string; searchMode?: boolea
                     </label>
                   ))}
                 </fieldset>
-              )
-            })}
+              ))}
+            {vehicleId && vInfo && (
+              <fieldset className="c4-fieldset">
+                <legend>{t('garage')}</legend>
+                <label className="c4-check">
+                  <input type="checkbox" data-testid={TID.filterOption} data-facet="vehicle" data-value={vehicleId} checked={vehicleOn}
+                    onChange={(event) => toggleFacet('vehicle', vehicleId, event.target.checked)} />
+                  <span>{t('onlyFits')} <b>{vInfo.make} {vInfo.model}</b></span>
+                </label>
+              </fieldset>
+            )}
             <PriceFields key={`${lq.filters.minPrice ?? ''}-${lq.filters.maxPrice ?? ''}`} min={lq.filters.minPrice} max={lq.filters.maxPrice} onApply={applyPrice} />
             {anyFilter && (
               <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" data-testid={TID.clearFilters}
@@ -256,5 +258,6 @@ function ListingInner({ slug, searchMode }: { slug?: string; searchMode?: boolea
 }
 
 export function ListingView(props: { slug?: string; searchMode?: boolean }) {
-  return <Suspense fallback={<div className="c4-wrap c4-loading" role="status">…</div>}><ListingInner {...props} /></Suspense>
+  const { t } = useT()
+  return <Suspense fallback={<div className="c4-wrap c4-loading" role="status">{t('loadingResults')}</div>}><ListingInner {...props} /></Suspense>
 }

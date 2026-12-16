@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { Dialog } from 'radix-ui'
 import { Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import { BRAND } from '@/shared/config/brand'
@@ -91,6 +91,7 @@ export function Header() {
   const wish = useWishlist()
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const searchToggle = useRef<HTMLButtonElement>(null)
   const root = useRoot()
   const freeFrom = SHIPPING_METHODS.find(({ id }) => id === 'courier-gr')?.freeAboveGrossCents ?? 0
 
@@ -101,7 +102,7 @@ export function Header() {
         <div className="c4-wrap c4-strip-in">
           <p className="c4-strip-msg">
             {isPro
-              ? <><strong>PRO</strong> · {account?.company ?? DEMO_PRO_ACCOUNT.company} · {t('proPrices')}</>
+              ? <>{t('proMode')} · {account?.company ?? DEMO_PRO_ACCOUNT.company} · {t('proPrices')}</>
               : <>{t('stripMsg').replace('{amount}', new Intl.NumberFormat(locale === 'el' ? 'el-GR' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(freeFrom / 100))}</>}
           </p>
           <div className="c4-strip-tools">
@@ -121,10 +122,11 @@ export function Header() {
       <div className="c4-main">
         <div className="c4-wrap c4-main-in">
           <Link href={R.home} className="c4-logo-link" aria-label={`${BRAND.name} — ${t('home')}`}><Logo /></Link>
-          <SearchBox open={searchOpen} onClose={() => setSearchOpen(false)} />
+          <SearchBox open={searchOpen} onClose={() => setSearchOpen(false)}
+            onDismiss={() => { setSearchOpen(false); searchToggle.current?.focus() }} />
           <GarageChip />
           <div className="c4-icons">
-            <button type="button" className="c4-icon-btn c4-search-toggle" data-testid={TID.searchToggle} aria-expanded={searchOpen}
+            <button type="button" className="c4-icon-btn c4-search-toggle" ref={searchToggle} data-testid={TID.searchToggle} aria-expanded={searchOpen}
               aria-label={t('search')} onClick={() => setSearchOpen((value) => !value)}>
               {searchOpen ? <X aria-hidden="true" size={22} /> : <Search aria-hidden="true" size={22} />}
             </button>

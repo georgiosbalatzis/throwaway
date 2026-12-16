@@ -25,7 +25,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Header />
           <main id="c4-main" tabIndex={-1}>{children}</main>
           <Footer />
-          <LabBar />
+          <div className="c4-lab-dock"><LabBar /></div>
         </ShipProvider>
       </ConceptStateProvider>
     </div>

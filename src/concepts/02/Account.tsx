@@ -54,7 +54,7 @@ export function Account() {
           <div className="last-order-row">
             <div><Link className="last-order-id" href={routes.order(latest.id)}>{latest.id}</Link><small>{formatDate(latest.date, locale)} / {c(latest.status)}</small></div>
             <Price cents={latest.totalCents} />
-            <button type="button" className="button primary" onClick={() => {
+            <button type="button" className="button primary" aria-label={`${c('repeat')} ${latest.id}`} onClick={() => {
               const result = repeat(latest)
               setFeedback(result.adjusted.length || result.skipped.length ? 'adjusted' : 'added')
             }}>{c('repeat')}</button>
@@ -92,7 +92,8 @@ export function Account() {
           {[...orders, ...previousOrders].map((order) => <li key={order.id}>
             <div><Link className="text-link" href={routes.order(order.id)}>{order.id}</Link><small>{formatDate(order.date, locale)} / {c(order.status)}</small></div>
             <Price cents={order.totalCents} />
-            <button type="button" className="button secondary" data-testid={TID.repeatOrder} data-order-id={order.id} onClick={() => {
+            <button type="button" className="button secondary" aria-label={`${c('repeat')} ${order.id}`}
+              data-testid={TID.repeatOrder} data-order-id={order.id} onClick={() => {
               const result = repeat(order)
               setFeedback(result.adjusted.length || result.skipped.length ? 'adjusted' : 'added')
             }}>{c('repeat')}</button>

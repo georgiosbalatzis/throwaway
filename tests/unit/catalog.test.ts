@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ALL_CATEGORIES } from '../../src/shared/data/categories'
 import { PRODUCTS } from '../../src/shared/data/catalog'
@@ -51,7 +51,7 @@ describe('catalog', () => {
     expect(oils).toBeGreaterThan(50)
   })
 
-  it('uses only planned main and alternate image paths', () => {
+  it('uses only planned or logged product image paths', () => {
     const plan = readFileSync(new URL('../../orchestration/asset-plan.md', import.meta.url), 'utf8')
     const productSection = plan.split('## Product images')[1].split('## Concept photography')[0]
     const mains = [...productSection.matchAll(/^\| ([a-z0-9-]+) \|/gm)].map((match) => match[1])
@@ -60,8 +60,21 @@ describe('catalog', () => {
       ...mains.map((key) => `/images/products/${key}.webp`),
       ...alternate.map((key) => `/images/products/${key}--alt.webp`),
     ])
+    const additions = readFileSync(new URL('../../orchestration/asset-log.jsonl', import.meta.url), 'utf8')
+    for (const line of additions.trim().split('\n')) {
+      const { path } = JSON.parse(line) as { path: string }
+      if (!path.startsWith('public/images/products/')) continue
+      expect(existsSync(new URL(`../../${path}`, import.meta.url)), path).toBe(true)
+      paths.add(path.slice('public'.length))
+    }
     for (const product of PRODUCTS) for (const path of product.images) expect(paths.has(path), path).toBe(true)
     for (const { imageKey } of ALL_CATEGORIES) expect(mains).toContain(imageKey)
+  })
+
+  it('uses the dedicated 10W-40 pail packshot for the curated Fleet oil', () => {
+    const fleetOil = CURATED_PRODUCTS.find(({ manufacturerRef }) => manufacturerRef === 'VN-HD1040-20')
+    expect(fleetOil?.images).toEqual(['/images/products/oil-velnor-10w40-20l.webp'])
+    expect(PRODUCTS.filter(({ images }) => images.includes('/images/products/oil-velnor-10w40-20l.webp'))).toEqual([fleetOil])
   })
 
   it('covers the curated stock scenarios and the known vehicle journey', () => {

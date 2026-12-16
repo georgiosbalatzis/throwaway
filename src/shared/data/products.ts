@@ -22,7 +22,7 @@ const groups: { category: string; brand: string; spec: [string, string]; rows: R
   ] },
   { category: 'heavy-duty-oils', brand: 'VELNOR', spec: ['Ιξώδες και κατηγορία', 'Viscosity and grade'], rows: [
     ['VN-HD1540-20', 'oil-velnor-15w40-20l', 'Λιπαντικό πετρελαιοκινητήρων VELNOR Heavy Duty 15W-40 E7, δοχείο συνεργείου 20 L', 'VELNOR Heavy Duty 15W-40 E7 diesel engine oil, 20 L workshop pail', '15W-40 · ACEA E7', 10900, 19.2, 'Δοχείο 20 L', '20 L pail'],
-    ['VN-HD1040-20', 'oil-velnor-15w40-20l', 'Λιπαντικό πετρελαιοκινητήρων βαρέως τύπου VELNOR Fleet 10W-40 E9, 20 L', 'VELNOR Fleet 10W-40 E9 heavy-duty diesel engine oil, 20 L', '10W-40 · ACEA E9', 12900, 19.1, 'Δοχείο 20 L', '20 L pail', request(3, 6)],
+    ['VN-HD1040-20', 'oil-velnor-10w40-20l', 'Λιπαντικό πετρελαιοκινητήρων βαρέως τύπου VELNOR Fleet 10W-40 E9, 20 L', 'VELNOR Fleet 10W-40 E9 heavy-duty diesel engine oil, 20 L', '10W-40 · ACEA E9', 12900, 19.1, 'Δοχείο 20 L', '20 L pail', request(3, 6)],
   ] },
   { category: 'gear-oils', brand: 'DRAVA', spec: ['Ιξώδες και κατηγορία', 'Viscosity and grade'], rows: [
     ['DR-G7590-1', 'gear-drava-75w90-1l', 'Συνθετική βαλβολίνη DRAVA 75W-90 GL-5, 1 L', 'DRAVA 75W-90 GL-5 synthetic gear oil, 1 L', '75W-90 · API GL-5', 1390, 0.98, 'Φιάλη 1 L', '1 L bottle'],

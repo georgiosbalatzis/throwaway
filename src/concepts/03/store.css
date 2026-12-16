@@ -334,7 +334,7 @@
 .c03 .toast-region { position: fixed; z-index: 85; inset: auto 1rem 5.3rem auto; max-width: calc(100vw - 2rem); pointer-events: none; }
 .c03 .toast { pointer-events: auto; animation: c03-toast-in 150ms ease-out; }
 .c03 .toast > svg { color: var(--green); }
-@keyframes c03-toast-in { from { transform: translateY(8px); opacity: .55; } to { transform: translateY(0); opacity: 1; } }
+@keyframes c03-toast-in { from { transform: translateY(8px); } to { transform: translateY(0); } }
 .c03 .overlay { position: fixed; inset: 0; z-index: 105; background: #0b253abc; }
 .c03 .dialog { position: fixed; z-index: 106; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(calc(100% - 30px), 650px); max-height: calc(100dvh - 2rem); overflow: auto; background: white; padding: 1rem; border-radius: var(--radius); box-shadow: var(--shadow); }
 .c03 .dialog .vehicle-form { margin-block: .55rem; }

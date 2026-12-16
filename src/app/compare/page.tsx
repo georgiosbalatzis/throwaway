@@ -1,3 +1,5 @@
+import { ComparePage } from '@/lab/compare/Compare'
+
 export default function Page() {
-  return <main><h1>Σύγκριση πρωτοτύπων</h1></main>
+  return <ComparePage />
 }

@@ -315,7 +315,7 @@
 .c05 .price-range button { grid-column: 1 / -1; }
 .c05 .catalog-head { display: none; }
 .c05 .catalog-row { position: relative; }
-.c05 .row-pick { position: absolute; top: .35rem; right: .35rem; display: grid; place-items: center; width: 44px; height: 44px; }
+.c05 .row-pick { position: absolute; top: .35rem; right: .35rem; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
 .c05 .row-pick input { width: 20px; height: 20px; }
 .c05 .row-tiers { display: grid; gap: .1rem; font-size: .82rem; color: var(--muted); }
 .c05 .row-tiers span[data-active] { color: var(--ink); font-weight: 600; background: var(--lime); border-radius: 3px; padding-inline: .25rem; width: fit-content; }

@@ -28,7 +28,7 @@ function ProductRow({ product, qty, setQty, picked, onPick }: { product: Product
   const isPro = context.audience === 'pro'
   const breaks = product.quantityBreaks.slice(0, 3)
   return <li className="catalog-row" data-testid={TID.productCard} data-sku={product.sku} data-edited={qty > 1 || picked ? 'true' : undefined}>
-    <div className="row-pick"><input type="checkbox" aria-label={w('selectRow') + ' ' + product.sku} checked={picked} disabled={remaining <= 0} onChange={(event) => onPick(event.target.checked)} /></div>
+    <label className="row-pick"><input type="checkbox" aria-label={w('selectRow') + ' ' + product.sku} checked={picked} disabled={remaining <= 0} onChange={(event) => onPick(event.target.checked)} /></label>
     <div className="row-product">
       <div className="row-photo"><Photo product={product} sizes="48px" decorative /></div>
       <div><small className="row-code">{product.sku}</small><StoreLink data-testid={TID.productCardLink} href={routes.product(product.slug)}>{product.title[locale]}</StoreLink>

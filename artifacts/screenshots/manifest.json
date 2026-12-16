@@ -1,0 +1,407 @@
+{
+  "01/account@1440x1000": {
+    "status": "ok"
+  },
+  "01/account@390x844": {
+    "status": "ok"
+  },
+  "01/account@768x1024": {
+    "status": "ok"
+  },
+  "01/cart@1440x1000": {
+    "status": "ok"
+  },
+  "01/cart@390x844": {
+    "status": "ok"
+  },
+  "01/cart@768x1024": {
+    "status": "ok"
+  },
+  "01/category@1440x1000": {
+    "status": "ok"
+  },
+  "01/category@390x844": {
+    "status": "ok"
+  },
+  "01/category@768x1024": {
+    "status": "ok"
+  },
+  "01/checkout@1440x1000": {
+    "status": "ok"
+  },
+  "01/checkout@390x844": {
+    "status": "ok"
+  },
+  "01/checkout@768x1024": {
+    "status": "ok"
+  },
+  "01/home@1440x1000": {
+    "status": "ok"
+  },
+  "01/home@390x844": {
+    "status": "ok"
+  },
+  "01/home@768x1024": {
+    "status": "ok"
+  },
+  "01/product@1440x1000": {
+    "status": "ok"
+  },
+  "01/product@390x844": {
+    "status": "ok"
+  },
+  "01/product@768x1024": {
+    "status": "ok"
+  },
+  "01/quick-order@1440x1000": {
+    "status": "ok"
+  },
+  "01/quick-order@390x844": {
+    "status": "ok"
+  },
+  "01/quick-order@768x1024": {
+    "status": "ok"
+  },
+  "01/search@1440x1000": {
+    "status": "ok"
+  },
+  "01/search@390x844": {
+    "status": "ok"
+  },
+  "01/search@768x1024": {
+    "status": "ok"
+  },
+  "01/type-sample": {
+    "status": "ok"
+  },
+  "02/account@1440x1000": {
+    "status": "ok"
+  },
+  "02/account@390x844": {
+    "status": "ok"
+  },
+  "02/account@768x1024": {
+    "status": "ok"
+  },
+  "02/cart@1440x1000": {
+    "status": "ok"
+  },
+  "02/cart@390x844": {
+    "status": "ok"
+  },
+  "02/cart@768x1024": {
+    "status": "ok"
+  },
+  "02/category@1440x1000": {
+    "status": "ok"
+  },
+  "02/category@390x844": {
+    "status": "ok"
+  },
+  "02/category@768x1024": {
+    "status": "ok"
+  },
+  "02/checkout@1440x1000": {
+    "status": "ok"
+  },
+  "02/checkout@390x844": {
+    "status": "ok"
+  },
+  "02/checkout@768x1024": {
+    "status": "ok"
+  },
+  "02/home@1440x1000": {
+    "status": "ok"
+  },
+  "02/home@390x844": {
+    "status": "ok"
+  },
+  "02/home@768x1024": {
+    "status": "ok"
+  },
+  "02/product@1440x1000": {
+    "status": "ok"
+  },
+  "02/product@390x844": {
+    "status": "ok"
+  },
+  "02/product@768x1024": {
+    "status": "ok"
+  },
+  "02/quick-order@1440x1000": {
+    "status": "ok"
+  },
+  "02/quick-order@390x844": {
+    "status": "ok"
+  },
+  "02/quick-order@768x1024": {
+    "status": "ok"
+  },
+  "02/search@1440x1000": {
+    "status": "ok"
+  },
+  "02/search@390x844": {
+    "status": "ok"
+  },
+  "02/search@768x1024": {
+    "status": "ok"
+  },
+  "02/type-sample": {
+    "status": "ok"
+  },
+  "03/account@1440x1000": {
+    "status": "ok"
+  },
+  "03/account@390x844": {
+    "status": "ok"
+  },
+  "03/account@768x1024": {
+    "status": "ok"
+  },
+  "03/cart@1440x1000": {
+    "status": "ok"
+  },
+  "03/cart@390x844": {
+    "status": "ok"
+  },
+  "03/cart@768x1024": {
+    "status": "ok"
+  },
+  "03/category@1440x1000": {
+    "status": "ok"
+  },
+  "03/category@390x844": {
+    "status": "ok"
+  },
+  "03/category@768x1024": {
+    "status": "ok"
+  },
+  "03/checkout@1440x1000": {
+    "status": "ok"
+  },
+  "03/checkout@390x844": {
+    "status": "ok"
+  },
+  "03/checkout@768x1024": {
+    "status": "ok"
+  },
+  "03/home@1440x1000": {
+    "status": "ok"
+  },
+  "03/home@390x844": {
+    "status": "ok"
+  },
+  "03/home@768x1024": {
+    "status": "ok"
+  },
+  "03/product@1440x1000": {
+    "status": "ok"
+  },
+  "03/product@390x844": {
+    "status": "ok"
+  },
+  "03/product@768x1024": {
+    "status": "ok"
+  },
+  "03/quick-order@1440x1000": {
+    "status": "ok"
+  },
+  "03/quick-order@390x844": {
+    "status": "ok"
+  },
+  "03/quick-order@768x1024": {
+    "status": "ok"
+  },
+  "03/search@1440x1000": {
+    "status": "ok"
+  },
+  "03/search@390x844": {
+    "status": "ok"
+  },
+  "03/search@768x1024": {
+    "status": "ok"
+  },
+  "03/type-sample": {
+    "status": "ok"
+  },
+  "04/account@1440x1000": {
+    "status": "ok"
+  },
+  "04/account@390x844": {
+    "status": "ok"
+  },
+  "04/account@768x1024": {
+    "status": "ok"
+  },
+  "04/cart@1440x1000": {
+    "status": "ok"
+  },
+  "04/cart@390x844": {
+    "status": "ok"
+  },
+  "04/cart@768x1024": {
+    "status": "ok"
+  },
+  "04/category@1440x1000": {
+    "status": "ok"
+  },
+  "04/category@390x844": {
+    "status": "ok"
+  },
+  "04/category@768x1024": {
+    "status": "ok"
+  },
+  "04/checkout@1440x1000": {
+    "status": "ok"
+  },
+  "04/checkout@390x844": {
+    "status": "ok"
+  },
+  "04/checkout@768x1024": {
+    "status": "ok"
+  },
+  "04/home@1440x1000": {
+    "status": "ok"
+  },
+  "04/home@390x844": {
+    "status": "ok"
+  },
+  "04/home@768x1024": {
+    "status": "ok"
+  },
+  "04/product@1440x1000": {
+    "status": "ok"
+  },
+  "04/product@390x844": {
+    "status": "ok"
+  },
+  "04/product@768x1024": {
+    "status": "ok"
+  },
+  "04/quick-order@1440x1000": {
+    "status": "ok"
+  },
+  "04/quick-order@390x844": {
+    "status": "ok"
+  },
+  "04/quick-order@768x1024": {
+    "status": "ok"
+  },
+  "04/search@1440x1000": {
+    "status": "ok"
+  },
+  "04/search@390x844": {
+    "status": "ok"
+  },
+  "04/search@768x1024": {
+    "status": "ok"
+  },
+  "04/type-sample": {
+    "status": "ok"
+  },
+  "05/account@1440x1000": {
+    "status": "ok"
+  },
+  "05/account@390x844": {
+    "status": "ok"
+  },
+  "05/account@768x1024": {
+    "status": "ok"
+  },
+  "05/cart@1440x1000": {
+    "status": "ok"
+  },
+  "05/cart@390x844": {
+    "status": "ok"
+  },
+  "05/cart@768x1024": {
+    "status": "ok"
+  },
+  "05/category@1440x1000": {
+    "status": "ok"
+  },
+  "05/category@390x844": {
+    "status": "ok"
+  },
+  "05/category@768x1024": {
+    "status": "ok"
+  },
+  "05/checkout@1440x1000": {
+    "status": "ok"
+  },
+  "05/checkout@390x844": {
+    "status": "ok"
+  },
+  "05/checkout@768x1024": {
+    "status": "ok"
+  },
+  "05/home@1440x1000": {
+    "status": "ok"
+  },
+  "05/home@390x844": {
+    "status": "ok"
+  },
+  "05/home@768x1024": {
+    "status": "ok"
+  },
+  "05/product@1440x1000": {
+    "status": "ok"
+  },
+  "05/product@390x844": {
+    "status": "ok"
+  },
+  "05/product@768x1024": {
+    "status": "ok"
+  },
+  "05/quick-order@1440x1000": {
+    "status": "ok"
+  },
+  "05/quick-order@390x844": {
+    "status": "ok"
+  },
+  "05/quick-order@768x1024": {
+    "status": "ok"
+  },
+  "05/search@1440x1000": {
+    "status": "ok"
+  },
+  "05/search@390x844": {
+    "status": "ok"
+  },
+  "05/search@768x1024": {
+    "status": "ok"
+  },
+  "05/type-sample": {
+    "status": "ok"
+  },
+  "comparison/comparison-01-02-home-mobile-device@1440x1000": {
+    "status": "ok"
+  },
+  "comparison/comparison-01-02-home-mobile-device@390x844": {
+    "status": "ok"
+  },
+  "comparison/comparison-01-02-home@1440x1000": {
+    "status": "ok"
+  },
+  "comparison/comparison-01-02-home@390x844": {
+    "status": "ok"
+  },
+  "evaluation/evaluation-profile@1440x1000": {
+    "status": "ok"
+  },
+  "evaluation/evaluation-profile@390x844": {
+    "status": "ok"
+  },
+  "evaluation/evaluation-start@1440x1000": {
+    "status": "ok"
+  },
+  "evaluation/evaluation-start@390x844": {
+    "status": "ok"
+  },
+  "gallery/gallery@1440x1000": {
+    "status": "ok"
+  },
+  "gallery/gallery@390x844": {
+    "status": "ok"
+  }
+}

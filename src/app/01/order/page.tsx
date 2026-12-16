@@ -1,20 +1,7 @@
-'use client'
-
-import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
-import { useLocale } from '@/shared/i18n/LocaleProvider'
-
-function OrderReference() {
-  const orderId = useSearchParams().get('id')
-  return orderId ? <p>{orderId}</p> : null
-}
+import { Confirmation } from '@/concepts/01/Checkout'
+import { Loading } from '@/concepts/01/ui'
 
 export default function Page() {
-  const { locale } = useLocale()
-  return (
-    <main>
-      <h1>{locale === 'el' ? 'Παραγγελία' : 'Order'}</h1>
-      <Suspense fallback={null}><OrderReference /></Suspense>
-    </main>
-  )
+  return <Suspense fallback={<Loading />}><Confirmation /></Suspense>
 }

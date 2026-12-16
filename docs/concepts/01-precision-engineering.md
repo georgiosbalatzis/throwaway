@@ -1,0 +1,44 @@
+# Concept 01 — Precision Engineering
+
+## Philosophy
+A parts counter, not a magazine: the interface behaves like a technical catalogue. Rigid grid, hairline rules, tabular product ledgers, monospaced references (SKU / manufacturer ref / EAN) always visible. Differentiation comes from density and exactness rather than imagery.
+
+## Audience
+Workshop buyers and informed DIY owners who search by reference first and want fast repeat ordering; retail visitors are served by the vehicle finder and category index.
+
+## Visual references (principles)
+Engineering drawings (callout leaders, index numbers), parts-room labelling, datasheet tables.
+
+## Palette
+- Graphite `#101820` — header, footer, text
+- Steel `#263746` — catalog nav, table heads, professional banner
+- Signal `#FFB800` — primary actions only
+- Paper `#F4F5F6` — page ground; White `#FFFFFF` — panels
+- Muted `#4B5D6A`, Rule `#D5D9DD`, Green `#245738` (stock), Red `#943322` (errors)
+
+## Typography
+Roboto Condensed (display), Inter (text), JetBrains Mono (references/prices in ledgers), all loaded via `next/font` in the concept layout with the `greek` subset. Greek verification: `artifacts/screenshots/01/greek-glyphs.png` and every page screenshot show tonos, diaeresis and capitals rendering with the intended faces (no fallback).
+
+## Layout
+Framed container (max 1536px) with 32/48/64/96px gutters; hairline-bordered modules; numbered category index (10–50); product lists are ledgers (image / title+refs / specs / availability / price+add) on desktop and stacked rows on mobile.
+
+## Navigation
+Utility bar (retail/pro toggle, VAT mode, language), search-led masthead, steel catalog bar with numbered categories, mobile menu toggle, quick-order link in the header.
+
+## Search
+Reference-first search with a suggestions listbox (keyboard accessible), a scope tab for code vs product/brand, SKU / manufacturer ref / EAN / brand matching.
+
+## Product presentation
+Ledger rows, spec tables, tiered quantity pricing, cross-reference codes, compatibility list, order-slip style buy box on the PDP, photo / schematic gallery tabs.
+
+## B2B
+Simulated pro login switches to the steel banner, ex-VAT prices with a VAT toggle, tier pricing, quick order (paste), repeat order, saved lists, sample invoices marked ΔΕΙΓΜΑ, quote requests.
+
+## Mobile
+Single column, 44px touch targets, collapsible filters, stacked ledger rows, no horizontal overflow checked at 360–1920px.
+
+## Strengths
+Very fast for known-part buying; strong B2B feel; distinct from the other concepts.
+
+## Tradeoffs / limitations
+Less emotional and image-driven than the retail-oriented concepts; dense ledgers need care for long Greek titles; concept is built and tested with the webpack builder inside the worktree (Turbopack rejects the symlinked node_modules).

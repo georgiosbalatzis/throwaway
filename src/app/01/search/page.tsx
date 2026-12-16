@@ -1,20 +1,7 @@
-'use client'
-
-import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
-import { useLocale } from '@/shared/i18n/LocaleProvider'
-
-function SearchQuery() {
-  const query = useSearchParams().get('q')
-  return query ? <p>{query}</p> : null
-}
+import { Listing } from '@/concepts/01/Listing'
+import { Loading } from '@/concepts/01/ui'
 
 export default function Page() {
-  const { t } = useLocale()
-  return (
-    <main>
-      <h1>{t('search')}</h1>
-      <Suspense fallback={null}><SearchQuery /></Suspense>
-    </main>
-  )
+  return <Suspense fallback={<Loading />}><Listing /></Suspense>
 }

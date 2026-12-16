@@ -60,3 +60,7 @@ Less emotional and image-driven than the retail-oriented concepts; dense ledgers
 - Cart steppers use fixed-width tracks. Listing spec labels have a 12px minimum, dependent vehicle selects explain which selection comes first, and footer contact details use label–value pairs.
 - The mobile menu and dialogs close on Escape and restore focus. The search listbox brings the active result into view during arrow navigation. Order form errors identify their fields, and checkout and cart feedback are localized.
 - The PDP has no recommendation section. Availability uses a text label and a shape for each stock state.
+
+## Pass 2 QA
+
+- Stacked product ledger rows below 1200px on both the home and listing pages, giving product names and labelled specifications room to wrap naturally. Specification cells now wrap as a group without splitting Greek words on narrow screens.

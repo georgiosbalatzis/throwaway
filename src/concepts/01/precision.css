@@ -608,6 +608,18 @@
   .c01 .ledger-head, .c01 .product-row { grid-template-columns: 58px minmax(0,2fr) minmax(0,1.9fr) minmax(0,1fr) minmax(165px,.85fr); padding-inline: 14px; }
 }
 
+/* Keep the product ledger readable until there is room for all five columns. */
+@media (min-width: 650px) and (max-width: 1199px) {
+  .c01 .ledger-head, .c01 .row-mark { display: none; }
+  .c01 .product-row { grid-template-columns: minmax(0,1fr) auto; gap: 7px 10px; padding: 10px; }
+  .c01 .row-product, .c01 .row-spec { grid-column: 1 / -1; }
+}
+@media (max-width: 1199px) {
+  .c01 .row-spec { display: flex; flex-wrap: wrap; }
+  .c01 .row-spec > div { flex: 1 1 auto; }
+  .c01 .row-spec :is(dt,dd) { overflow-wrap: normal; }
+}
+
 @media screen and (max-width: 899px) {
   html:has(.c01 .pdp) { scroll-padding-bottom: calc(164px + env(safe-area-inset-bottom)); }
   .c01:has(.pdp) .site-footer { padding-bottom: calc(164px + env(safe-area-inset-bottom)); }

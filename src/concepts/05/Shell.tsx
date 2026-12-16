@@ -81,11 +81,11 @@ function Wordmark() {
   return <StoreLink href={routes.home} className="wordmark"><span aria-hidden="true" className="bins"><i /><i /><i /><i /></span>{name}</StoreLink>
 }
 
-function WorkspaceNav() {
+function WorkspaceNav({ className = 'workspace-nav' }: { className?: string }) {
   const { t, w } = useCopy()
   const pathname = usePathname()
-  return <nav className="workspace-nav" aria-label={w('workspace')}>
-    <StoreLink href={routes.account}>{w('overview')}</StoreLink>
+  return <nav className={className} aria-label={w('workspace')}>
+    <StoreLink href={routes.account} aria-current={pathname === routes.account ? 'page' : undefined}>{w('overview')}</StoreLink>
     <StoreLink href={routes.quickOrder} aria-current={pathname === routes.quickOrder ? 'page' : undefined}>{t('quickOrder')}</StoreLink>
     {(['lists', 'orders', 'invoices', 'quotes', 'fleet'] as const).map((section) => <StoreLink key={section} href={routes.account + '#' + section}>{w(section)}</StoreLink>)}
   </nav>
@@ -101,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const closeMenu = () => { menu.current?.close(); setMenuOpen(false) }
   return <>
     <a className="skip" href="#c05-main">{w('skip')}</a>
-    <header className="top">
+    <header className={isPro ? 'top is-pro' : 'top'}>
       <div className="top-inner">
         <button type="button" className="menu-toggle" aria-label={w('menu')} aria-haspopup="dialog" aria-expanded={menuOpen} data-testid={TID.mobileMenuToggle}
           onClick={() => { menu.current?.showModal(); setMenuOpen(true) }}><Icon name="menu" /></button>
@@ -144,6 +144,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <WorkspaceNav />
       </aside>}
       <div className="site-content">
+        {isPro && <WorkspaceNav className="workspace-tabs" />}
         <main className="content" id="c05-main" tabIndex={-1}>{children}</main>
         <footer className="footer">
           <div><Wordmark /><p>{w('illustrative')}</p></div>

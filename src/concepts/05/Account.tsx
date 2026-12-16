@@ -39,6 +39,18 @@ function AccountOrders() {
   </section>
 }
 
+function SummaryStrip() {
+  const { w } = useCopy()
+  const { orders, previousOrders } = useOrders()
+  const { lists } = useSavedLists()
+  const { quotes } = useQuotes()
+  const { account } = useAuth()
+  const items = [
+    ['orders', orders.length + previousOrders.length], ['lists', lists.length], ['invoices', account?.invoices.length ?? 0], ['quotes', quotes.length],
+  ] as const
+  return <ul className="summary-strip">{items.map(([key, value]) => <li key={key}><StoreLink href={routes.account + '#' + key}><strong>{value}</strong><span>{w(key)}</span></StoreLink></li>)}</ul>
+}
+
 function PurchasingLists() {
   const { locale, w, t } = useCopy()
   const { lists, save, remove, addToCart } = useSavedLists()
@@ -105,6 +117,7 @@ export default function Account() {
       <div className="actions"><StoreLink href={routes.quickOrder} className="button accent"><Icon name="bolt" />{t('quickOrder')}</StoreLink>
       <button type="button" className="button outline" data-testid={TID.proLogout} onClick={logout}>{w('exit')}</button></div>
     </section>
+    <SummaryStrip />
     <AccountOrders /><PurchasingLists />
     <section className="account-section" id="invoices"><h2>{w('invoices')}</h2>
       <ul className="account-table">{account.invoices.map((invoice) => <li key={invoice.number} data-testid={TID.invoiceRow}>

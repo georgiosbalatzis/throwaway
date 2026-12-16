@@ -194,7 +194,7 @@
 .c03 .card-decision { margin-top: auto; display: grid; justify-items: start; align-content: start; gap: .18rem; }
 .c03 .card-delivery { font-size: 13px; color: var(--muted); }
 .c03 .card-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .4rem; }
-.c03 .price { color: var(--navy); font: 800 clamp(1.23rem, 1.85vw, 1.65rem)/1.12 var(--c03-display), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c03 .price { color: var(--navy); font: 800 clamp(1.23rem, 1.85vw, 1.65rem)/1.12 var(--c03-display), var(--c03-text), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .c03 .card-price .price, .c03 .buy-price .price { text-decoration: underline var(--orange) .13em; text-underline-offset: .13em; margin-bottom: .25em; }
 .c03 .stock { color: var(--green); display: inline; font-size: .81rem; font-weight: 750; }
 .c03 .stock[data-status=out_of_stock] { color: var(--danger); }
@@ -298,7 +298,7 @@
 .c03 .summary dl small { display: block; }
 .c03 .summary dd { font-weight: 750; font-variant-numeric: tabular-nums; }
 .c03 .summary .payable { border-top: 1px solid var(--line); margin-top: .35rem; padding-top: .65rem; font-weight: 800; }
-.c03 .payable dd { font: 800 1.7rem/1.1 var(--c03-display), sans-serif; }
+.c03 .payable dd { font: 800 1.7rem/1.1 var(--c03-display), var(--c03-text), sans-serif; }
 .c03 .summary > .btn { width: 100%; }
 .c03 .shipping-progress { padding: .6rem; background: var(--light-blue); border-radius: 6px; font-size: .83rem; font-weight: 700; }
 .c03 .shipping-progress progress { display: block; width: 100%; margin-top: .35rem; height: .55rem; accent-color: var(--blue); }
@@ -499,7 +499,7 @@
 .c03 .chip-tabs button[data-state=inactive]:hover { background: var(--light-blue); }
 .c03 .tab-more { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin-top: .3rem; color: var(--blue-deep); font-weight: 750; }
 .c03 .brand-section { display: grid; gap: .5rem; }
-.c03 .brand-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 0; font: 700 1.5rem/1.5 var(--c03-display), sans-serif; letter-spacing: .01em; }
+.c03 .brand-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 0; font: 700 1.5rem/1.5 var(--c03-display), var(--c03-text), sans-serif; letter-spacing: .01em; }
 .c03 .brand-line a { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); }
 .c03 .brand-line a:hover { color: var(--blue); }
 .c03 .brand-line a + a::before { content: ""; width: 7px; height: 7px; margin-inline: .85rem; background: var(--orange); transform: rotate(45deg); flex: none; }
@@ -511,7 +511,7 @@
 .c03 .ship-tile:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
 .c03 .ship-eta { font-size: .78rem; color: var(--muted); }
 .c03 .ship-name { line-height: 1.2; }
-.c03 .ship-price { font: 800 1.35rem/1.1 var(--c03-display), sans-serif; margin-top: .25rem; }
+.c03 .ship-price { font: 800 1.35rem/1.1 var(--c03-display), var(--c03-text), sans-serif; margin-top: .25rem; }
 .c03 .delivery .destination { align-items: end; padding-top: .65rem; border-top: 1px solid var(--line); margin-bottom: 0; }
 
 .c03 .compare-tray { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 48; width: max-content; max-width: calc(100vw - 2rem); background: var(--navy); color: white; border-color: var(--navy); padding: .5rem .65rem; }
@@ -537,7 +537,7 @@
 .c03 .mega-feature .mega-product span { display: grid; gap: .1rem; font-weight: 650; line-height: 1.25; font-size: .88rem; }
 .c03 .mega-feature .mega-product .price { font-size: 1.1rem; }
 .c03 .mega-brands { display: flex; flex-wrap: wrap; padding-inline: .3rem; }
-.c03 .mega-brands a { display: inline-flex; min-height: 44px; align-items: center; padding: .2rem .5rem; font: 700 1.05rem/1 var(--c03-display), sans-serif; color: var(--blue-deep); }
+.c03 .mega-brands a { display: inline-flex; min-height: 44px; align-items: center; padding: .2rem .5rem; font: 700 1.05rem/1 var(--c03-display), var(--c03-text), sans-serif; color: var(--blue-deep); }
 .c03 .mobile-menu .mega-feature { display: none; }
 
 .c03 .pro-welcome .benefits { max-width: 60ch; }
@@ -549,7 +549,7 @@
 .c03 .account-tiles { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .75rem; margin-bottom: .85rem; }
 .c03 .tile-last { padding: 1rem 1.15rem; display: grid; align-content: start; gap: .35rem; justify-items: start; }
 .c03 .tile-last h2 { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.c03 .tile-figure { font: 800 2.1rem/1.1 var(--c03-display), sans-serif; }
+.c03 .tile-figure { font: 800 2.1rem/1.1 var(--c03-display), var(--c03-text), sans-serif; }
 .c03 .tile-link { display: grid; align-content: center; justify-items: start; gap: .2rem; padding: 1rem 1.15rem; min-height: 120px; text-align: start; color: var(--blue-deep); }
 .c03 .tile-link:hover { border-color: var(--blue); background: var(--light-blue); text-decoration: none; }
 .c03 .tile-link strong { color: var(--navy); font-size: 1.05rem; }

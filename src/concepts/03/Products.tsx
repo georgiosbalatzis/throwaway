@@ -134,6 +134,9 @@ export function Listing({ category }: { category?: Category }) {
   const { vehicleId } = useVehicle()
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [draft, setDraft] = useState<{ filters: Filters; volume: string; min: string; max: string } | null>(null)
+  const [pendingFilters, setPendingFilters] = useState<{ query: string; filters: Filters } | null>(null)
+  const queryString = query.toString()
+  useEffect(() => { setPendingFilters(null) }, [queryString])
   const [invalidPrice, setInvalidPrice] = useState(false)
   const filterToggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -156,7 +159,7 @@ export function Listing({ category }: { category?: Category }) {
   const volumes = [...new Set(base.map(volumeOf).filter(Boolean))].sort((a, b) => a - b)
   const byVolume = (volume: string) => volume ? base.filter((item) => String(volumeOf(item)) === volume) : base
   const price = (item: Product) => calculateUnitPrice(item, 1, context)
-  const editingFilters = draft ? { ...draft.filters, minPrice: priceCents(draft.min), maxPrice: priceCents(draft.max) } : state.filters
+  const editingFilters = draft ? { ...draft.filters, minPrice: priceCents(draft.min), maxPrice: priceCents(draft.max) } : pendingFilters?.query === query.toString() ? pendingFilters.filters : state.filters
   const editingVolume = draft?.volume ?? selectedVolume
   const facets = getFacets(byVolume(editingVolume), editingFilters, price)
   const presentFacets = [...facetOrder, 'volume' as const].filter((facet) =>
@@ -190,7 +193,10 @@ export function Listing({ category }: { category?: Category }) {
   }
   function changeFilters(filters: Filters, volume = editingVolume) {
     if (draft) setDraft({ ...draft, filters, volume })
-    else navigate({ filters }, volume)
+    else {
+      setPendingFilters({ query: query.toString(), filters })
+      navigate({ filters }, volume)
+    }
   }
   function clearFilters() {
     setInvalidPrice(false)

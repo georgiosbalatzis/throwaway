@@ -56,3 +56,8 @@ Visually the least distinctive concept by design; dense listings on small screen
 - Category menus and the filter sheet use the same focus-trapping dialog primitive as vehicle selection, comparisons and quotes. Escape restores focus to the opener. Search restores arrow navigation after dismissal. The account tab orientation follows its layout. Form errors, checkout progress and empty quote history use localized feedback. Toast motion respects the reduced-motion preference.
 - The Webpack static export generated 5,230 pages using the font assets from the parent worktree’s existing export. This local build used Next’s font-response override after the sandbox rejected Google Fonts requests. The six requested concept routes were checked on disk.
 - The browser review is pending. The sandbox denied the static server bind on port 3330 and the Playwright socket connection on port 9323. The approval tool rejected the retries. The desktop and mobile contract runs, responsive measurements and screenshot review require browser access.
+
+## Pass 2 QA
+
+- Kept desktop filter checkboxes responsive while the listing URL updates, so the selected state is visible immediately.
+- The responsive sweep reported no horizontal overflow or touch targets below 24 px. Its seed query parameters did not populate the cart or enable the professional account, so those screenshot states require separate setup.

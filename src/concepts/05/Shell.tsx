@@ -1,16 +1,18 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import Image from 'next/image'
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { BRAND } from '@/shared/config/brand'
 import { CATEGORIES } from '@/shared/data/categories'
 import { suggest } from '@/shared/domain/search'
-import { useAuth, useCart, useConceptPreview, usePriceDisplay } from '@/shared/state'
+import { useAuth, useCart, useConceptPreview, usePriceDisplay, usePricing } from '@/shared/state'
 import { TID } from '@/shared/testing/contract'
-import { Icon, previewHref, routes, StoreLink, useCopy } from './core'
+import { categoryIcons, Icon, previewHref, routes, StoreLink, useCopy } from './core'
 
 export function CommandSearch({ primary = false }: { primary?: boolean }) {
-  const { w, locale } = useCopy()
+  const { w, t, locale } = useCopy()
+  const { unitPrice, format } = usePricing()
   const router = useRouter()
   const preview = useConceptPreview()
   const [query, setQuery] = useState('')
@@ -20,10 +22,10 @@ export function CommandSearch({ primary = false }: { primary?: boolean }) {
   const id = useId()
   const matches = open && query.trim().length >= 2 ? suggest(query, 4) : null
   const options = matches ? [
-    ...matches.products.map((item) => ({ href: routes.product(item.slug), text: item.title[locale], detail: item.sku })),
-    ...matches.categories.map((item) => ({ href: routes.category(item.slug), text: item.name[locale], detail: w('category') })),
-    ...matches.brands.map((brand) => ({ href: routes.search(brand), text: brand, detail: w('brand') })),
-    ...matches.hints.map(({ query }) => ({ href: routes.search(query), text: query, detail: w('code') })),
+    ...matches.products.map((item) => ({ kind: 'product' as const, href: routes.product(item.slug), text: item.title[locale], detail: item.sku, product: item })),
+    ...matches.categories.map((item) => ({ kind: 'category' as const, href: routes.category(item.slug), text: item.name[locale], detail: w('category'), product: undefined, categoryId: item.id })),
+    ...matches.brands.map((brand) => ({ kind: 'brand' as const, href: routes.search(brand), text: brand, detail: w('brand'), product: undefined })),
+    ...matches.hints.map(({ query }) => ({ kind: 'code' as const, href: routes.search(query), text: query, detail: w('code'), product: undefined })),
   ].slice(0, 8) : []
   const expanded = options.length > 0
   useEffect(() => {
@@ -66,11 +68,18 @@ export function CommandSearch({ primary = false }: { primary?: boolean }) {
     {primary && <kbd aria-hidden="true">/</kbd>}
     <button type="submit" className="search-submit" aria-label={w('searchGo')}><Icon name="arrow" /></button>
     {expanded && <ul id={id} role="listbox" aria-label={w('suggestions')} data-testid={primary ? TID.searchSuggestions : undefined}>
-      {options.map((option, index) => <li key={option.href + option.detail} id={id + '-' + index} role="option"
+      {options.map((option, index) => <Fragment key={option.href + option.detail}>
+        {(index === 0 || options[index - 1].kind !== option.kind) && <li role="presentation" className="sg-head">{w(option.kind === 'product' ? 'products' : option.kind === 'category' ? 'category' : option.kind === 'brand' ? 'brand' : 'code')}</li>}
+        <li id={id + '-' + index} role="option" className={'sg-' + option.kind}
         aria-selected={cursor === index} data-testid={primary ? TID.searchSuggestion : undefined}
         onMouseDown={(event) => event.preventDefault()} onClick={() => go(option.href)}>
-        <span>{option.text}</span><small>{option.detail}</small>
-      </li>)}
+        {option.product ? <><span className="sg-photo"><Image src={option.product.images[0]} alt="" width={80} height={80} /></span>
+          <span className="sg-main"><span>{option.text}</span><small>{option.detail} · {option.product.brand}</small></span>
+          <span className="sg-price"><strong>{format(unitPrice(option.product))}</strong><small>{t(option.product.stock.status)}</small></span></>
+          : <><span className="sg-icon"><Icon name={option.kind === 'category' ? categoryIcons[option.categoryId ?? ''] ?? 'box' : option.kind === 'code' ? 'search' : 'box'} /></span>
+            <span className="sg-main"><span>{option.text}</span></span></>}
+      </li></Fragment>)}
+      <li role="presentation" className="sg-foot">{w('searchPick')}</li>
     </ul>}
   </form>
 }
@@ -86,13 +95,14 @@ function WorkspaceNav({ className = 'workspace-nav' }: { className?: string }) {
   const pathname = usePathname()
   return <nav className={className} aria-label={w('workspace')}>
     <StoreLink href={routes.account} aria-current={pathname === routes.account ? 'page' : undefined}>{w('overview')}</StoreLink>
-    <StoreLink href={routes.quickOrder} aria-current={pathname === routes.quickOrder ? 'page' : undefined}>{t('quickOrder')}</StoreLink>
+    <StoreLink href={routes.quickOrder} aria-current={pathname.replace(/\/$/, '').endsWith('/quick-order') ? 'page' : undefined}>{t('quickOrder')}</StoreLink>
     {(['lists', 'orders', 'invoices', 'quotes', 'fleet'] as const).map((section) => <StoreLink key={section} href={routes.account + '#' + section}>{w(section)}</StoreLink>)}
   </nav>
 }
 
 export function Shell({ children }: { children: ReactNode }) {
   const { t, w, locale, setLocale } = useCopy()
+  const pathname = usePathname()
   const { isPro, account, logout } = useAuth()
   const { count } = useCart()
   const pricing = usePriceDisplay()
@@ -153,6 +163,6 @@ export function Shell({ children }: { children: ReactNode }) {
         </footer>
       </div>
     </div>
-    {isPro && <StoreLink className="sticky-order" href={routes.quickOrder}><Icon name="bolt" />{t('quickOrder')}</StoreLink>}
+    {isPro && !pathname.replace(/\/$/, '').endsWith('/quick-order') && <StoreLink className="sticky-order" href={routes.quickOrder}><Icon name="bolt" />{t('quickOrder')}</StoreLink>}
   </>
 }

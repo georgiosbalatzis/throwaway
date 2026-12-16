@@ -32,3 +32,12 @@ Menu sheet (dialog) with workspace and catalog links, full-width search, 44 px t
 
 ## Strengths / tradeoffs / limitations
 Strong at repeat purchasing and precision lookups; visually restrained, so less emotive for retail browsing. Production build in a git worktree with a symlinked node_modules needs `next build --webpack` (Turbopack rejects the out-of-root symlink). Account and fleet data are local demo state only.
+
+## Pass 1 refinement (composition, typography, identity, layout)
+
+- Home: seven distinct category icons (droplet, cog, flask, filter, battery, belt, wrench) replace the repeated cube; "κωδικοί" lowercased; logistics photo switched to `pallet-prep.webp` (working warehouse, no plant-lined aisle).
+- Listing reads as a procurement table: sticky dark header with sortable columns (Είδη, Διαθεσιμότητα, Τιμή), per-row checkbox with a "Προσθήκη επιλεγμένων" multi-add bar, pack-size hint, "in cart" count, a tier-price column (with the active break highlighted) in trade mode, and a row highlight when qty is changed or the row is selected. The native sort select and all test ids are kept.
+- Quick order: the sticky pro bar is hidden on the quick-order route; the card heading is now "Καταχώριση γραμμών" with a keyboard hint (code, Tab, qty, Enter); entry and paste/CSV sit side by side on desktop; CSV uses a localised styled label with the selected file name instead of the native English file input.
+- Cart delivery: a method table (method, estimate, cost) with the selected row marked, and the Pieria option as a modifier below it.
+- Search suggestions: grouped (Είδη, Κατηγορία, Μάρκα, Κωδικός) with thumbnails, price and stock for products, category icons, and a keyboard hint footer.
+- Account: sections follow the sidebar order in a dashboard grid (orders + lists, invoices + fleet, quotes) with table headers on orders and invoices; the mobile workspace tab strip fades at the right edge.

@@ -43,14 +43,18 @@ export function Shipping({ showCountry = false, items }: { showCountry?: boolean
   return <fieldset className="shipping">
     <legend>{w('delivery')}</legend>
     {showCountry && <CountryInput value={country} onChange={setCountry} />}
-    {country === 'GR' && <label className="check"><input type="checkbox" checked={state.pieria} onChange={(event) => update({ pieria: event.target.checked })} />{w('pieria')}</label>}
-    {methods.map((method) => {
-      const cost = totals(items, { ...delivery, methodId: method.id }).shippingCents
-      return <label className="shipping-option" key={method.id}><input type="radio" name="shipping" data-testid={TID.shippingOption}
-        checked={delivery.methodId === method.id} value={method.id} onChange={() => update({ method: method.id })} />
-        <span><strong>{method.name[locale]}</strong><small>{method.estimate[locale]}</small></span><strong>{format(cost)}</strong>
-      </label>
-    })}
+    <div className="ship-table">
+      <div className="ship-head" aria-hidden="true"><span /><span>{w('deliveryBy')}</span><span>{w('estimate')}</span><span>{t('shipping')}</span></div>
+      {methods.map((method) => {
+        const cost = totals(items, { ...delivery, methodId: method.id }).shippingCents
+        const selected = delivery.methodId === method.id
+        return <label className="ship-row" data-selected={selected ? 'true' : undefined} key={method.id}><input type="radio" name="shipping" data-testid={TID.shippingOption}
+          checked={selected} value={method.id} onChange={() => update({ method: method.id })} />
+          <strong>{method.name[locale]}</strong><small>{method.estimate[locale]}</small><strong className="ship-cost">{format(cost)}</strong>
+        </label>
+      })}
+    </div>
+    {country === 'GR' && <label className="check ship-local"><input type="checkbox" checked={state.pieria} onChange={(event) => update({ pieria: event.target.checked })} />{w('pieria')}</label>}
     <small>{t('simulated')}</small>
   </fieldset>
 }

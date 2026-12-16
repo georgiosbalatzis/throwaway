@@ -20,6 +20,7 @@ export function OrderPad({ mini = false }: { mini?: boolean }) {
   const [qty, setQty] = useState('1')
   const [bulk, setBulk] = useState('')
   const [status, setStatus] = useState('')
+  const [fileName, setFileName] = useState('')
   const ref = useRef<HTMLInputElement>(null)
   const id = useId()
   const maxFor = (line: QuickOrderLine) => maxQuantity(line.product) - (cart.cart.find(({ sku }) => sku === line.sku)?.qty ?? 0)
@@ -41,6 +42,7 @@ export function OrderPad({ mini = false }: { mini?: boolean }) {
   }
   async function importCSV(file?: File) {
     if (!file) return
+    setFileName(file.name)
     if (!/\.csv$/i.test(file.name) || file.size > 64 * 1024) { setStatus(w('fileError')); return }
     try {
       const content = (await file.text()).replace(/^\uFEFF/, '').replace(/"([^"\r\n]*)"/g, '$1')
@@ -54,8 +56,8 @@ export function OrderPad({ mini = false }: { mini?: boolean }) {
     setLines(lines.filter((line) => line.qty > maxFor(line)).map((line) => ({ ...line, qty: line.qty - Math.max(0, maxFor(line)) })))
   }
 
-  return <section className={mini ? 'pad mini-pad' : 'pad'} aria-labelledby={id}>
-    <div className="pad-head"><span className="symbol"><Icon name="bolt" /></span><div><h2 id={id}>{t('quickOrder')}</h2><p>{w(mini ? 'quickMiniLead' : 'quickLead')}</p></div></div>
+  return <section className={mini ? 'pad mini-pad' : 'pad pad-page'} aria-labelledby={id}>
+    <div className="pad-head"><span className="symbol"><Icon name="bolt" /></span><div><h2 id={id}>{mini ? t('quickOrder') : w('quickPage')}</h2><p>{mini ? w('quickMiniLead') : w('keyHint')}</p></div></div>
     <form className="pad-entry" onSubmit={addLine} noValidate>
       <label>{w('code')}<input ref={ref} value={code} onChange={(event) => setCode(event.target.value)} placeholder={sample.sku} autoComplete="off" /></label>
       <label>{t('quantity')}<input type="number" min={1} max={MAX_CART_QTY} inputMode="numeric" value={qty} onChange={(event) => setQty(event.target.value)} /></label>
@@ -68,7 +70,7 @@ export function OrderPad({ mini = false }: { mini?: boolean }) {
         <textarea id={id + 'paste'} aria-describedby={id + 'help'} data-testid={TID.quickOrderInput} rows={4} value={bulk} placeholder={sample.sku + ' 4\n' + PRODUCTS[1].manufacturerRef + ';2'}
           onChange={(event) => setBulk(event.target.value)} />
         <div className="actions"><button type="button" className="button" data-testid={TID.quickOrderParse} onClick={() => { if (readRows(bulk)) setBulk('') }}>{w('parse')}</button>
-          <label className="upload">{w('upload')}<input type="file" accept=".csv,text/csv" onChange={(event) => { void importCSV(event.target.files?.[0]); event.target.value = '' }} /></label></div>
+          <label className="upload"><span className="upload-btn"><Icon name="upload" />{w('upload')}</span><span className="upload-name">{fileName || w('noFile')}</span><input type="file" accept=".csv,text/csv" onChange={(event) => { void importCSV(event.target.files?.[0]); event.target.value = '' }} /></label></div>
       </div>}
     {issues.length > 0 && <ul className="issues" aria-live="polite">{issues.map((issue) => <li data-testid={TID.quickOrderError} key={issue.row}>
       {w('line')} {issue.row} · {issue.code} — {w(issue.reason)}{issue.max !== undefined ? ' ' + issue.max : ''}

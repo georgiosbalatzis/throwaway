@@ -2,17 +2,20 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
 import { Search } from 'lucide-react'
 import { suggest } from '@/shared/domain/search'
+import { usePricing } from '@/shared/state'
 import { conceptRoutes, TID } from '@/shared/testing/contract'
 import { useT } from './hooks'
 
 const R = conceptRoutes('04')
-interface Option { id: string; label: string; sub: string; href: string; kind: string }
+interface Option { id: string; label: string; sub: string; href: string; kind: string; image?: string; price?: string }
 
 export function SearchBox({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useT()
   const router = useRouter()
+  const pricing = usePricing()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
   const [showList, setShowList] = useState(false)
@@ -34,6 +37,7 @@ export function SearchBox({ open, onClose }: { open: boolean; onClose: () => voi
     found.brands.slice(0, 2).forEach((brand) => list.push({ id: `brand-${brand}`, kind: 'brand', label: brand, sub: t('sugBrand'), href: R.search(brand) }))
     found.products.forEach((product) => list.push({
       id: `p-${product.sku}`, kind: 'product', label: product.title[locale], sub: `${product.brand} · ${product.manufacturerRef}`, href: R.product(product.slug),
+      image: product.images[0], price: pricing.format(pricing.unitPrice(product, 1)),
     }))
     list.push({ id: 'all', kind: 'all', label: `${t('sugAll')} «${trimmed}»`, sub: '', href: R.search(trimmed) })
     return list
@@ -77,8 +81,14 @@ export function SearchBox({ open, onClose }: { open: boolean; onClose: () => voi
             <div key={option.id} id={`${uid}-o${index}`} role="option" aria-selected={index === active}
               data-testid={TID.searchSuggestion} data-kind={option.kind} className={`c4-sug-item${index === active ? ' is-active' : ''}`}
               onMouseDown={(event) => event.preventDefault()} onMouseEnter={() => setActive(index)} onClick={() => go(option.href)}>
-              <span className="c4-sug-label">{option.label}</span>
-              {option.sub && <span className="c4-sug-sub">{option.sub}</span>}
+              {option.image
+                ? <Image src={option.image} alt="" width={96} height={96} sizes="48px" className="c4-sug-img" />
+                : <span className="c4-sug-kind" aria-hidden="true">{option.kind === 'code' ? '#' : option.kind === 'all' ? '→' : option.kind === 'brand' ? 'B' : 'K'}</span>}
+              <span className="c4-sug-text">
+                <span className="c4-sug-label">{option.label}</span>
+                {option.sub && <span className="c4-sug-sub">{option.sub}</span>}
+              </span>
+              {option.price && <span className="c4-sug-price">{option.price}</span>}
             </div>
           ))}
         </div>

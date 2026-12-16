@@ -23,19 +23,19 @@ export function stockText(product: Product, locale: 'el' | 'en') {
 }
 
 /** The big graphic numeral for a product: viscosity, capacity, size, grade. */
-export function specNumeral(product: Product): { big: string; small: string } {
+export function specNumeral(product: Product, locale: 'el' | 'en' = 'el'): { big: string; small: string } {
   const raw = product.specs[0]?.value
   const detail = typeof raw === 'string' ? raw : raw?.en ?? ''
   const parts = detail.split(' · ')
   const viscosity = product.tags.find((tag) => /^\d{1,2}W(?:-\d{2})?$/.test(tag))
   if (viscosity) return { big: viscosity, small: parts.filter((part) => part !== viscosity).join(' · ') }
   const battery = parts.find((part) => /\d+ Ah/.test(part))
-  if (battery) return { big: battery.replace(' ', ''), small: parts.filter((part) => part !== battery).join(' · ') }
+  if (battery) return { big: battery, small: parts.filter((part) => part !== battery).join(' · ') }
   if (product.categoryId === 'filters' && /×/.test(parts[0])) {
-    return { big: parts[0].replace(/\s*mm$/, '').replace(/\s/g, ''), small: ['mm', ...parts.slice(1)].join(' · ') }
+    return { big: `${parts[0].replace(/\s*mm$/, '').replace(/\s*×\s*/g, '×')} mm`, small: parts.slice(1).join(' · ') }
   }
   if (product.categoryId === 'belts' && /×/.test(parts[0])) {
-    return { big: `${parts[0].split('×')[0].trim()}T`, small: parts[0].split('×')[1]?.trim() ?? '' }
+    return { big: `${parts[0].split('×')[0].trim()} ${locale === 'el' ? 'δόντια' : 'teeth'}`, small: parts[0].split('×')[1]?.trim() ?? '' }
   }
   return { big: parts[0], small: parts.slice(1).join(' · ') }
 }

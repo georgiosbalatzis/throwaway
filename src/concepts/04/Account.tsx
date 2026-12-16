@@ -88,13 +88,12 @@ export function AccountView() {
 
         <section aria-labelledby="c4-ord-h" className="c4-block">
           <h2 id="c4-ord-h" className="c4-h2">{t('orders')}</h2>
-          <ul className="c4-rows" data-testid={TID.accountOrders}>
+          <ul className="c4-rows c4-board" data-testid={TID.accountOrders}>
             {[...orders, ...previousOrders].map((order) => (
-              <li key={order.id} className="c4-row">
-                <div className="c4-row-main">
-                  <p><b>{order.id}</b> · {formatDate(order.date, locale)} · <span className={`c4-status is-${order.status}`}>{t(STATUS[order.status])}</span></p>
-                  <p className="c4-small">{lineSummary(order.lines, locale)}</p>
-                </div>
+              <li key={order.id} className="c4-row c4-board-row">
+                <p className="c4-board-id"><b>{order.id}</b><span>{formatDate(order.date, locale)}</span></p>
+                <p className={`c4-status c4-board-status is-${order.status}`}><i aria-hidden="true" />{t(STATUS[order.status])}</p>
+                <p className="c4-small c4-board-lines">{lineSummary(order.lines, locale)}</p>
                 <p className="c4-row-sum">{pricing.format(order.totalCents)}</p>
                 <button type="button" className="c4-btn c4-btn-ghost c4-btn-sm" data-testid={TID.repeatOrder} data-order-id={order.id} disabled={order.status === 'cancelled'}
                   onClick={() => {
@@ -108,7 +107,7 @@ export function AccountView() {
 
         <section aria-labelledby="c4-list-h" className="c4-block">
           <h2 id="c4-list-h" className="c4-h2">{t('lists')}</h2>
-          <ul className="c4-rows">
+          <ul className="c4-rows c4-kitcards">
             {lists.lists.map((list) => (
               <li key={list.id} className="c4-row" data-testid={TID.savedList}>
                 <div className="c4-row-main"><p><b>{list.name[locale]}</b></p><p className="c4-small">{lineSummary(list.lines, locale)}</p></div>
@@ -116,19 +115,6 @@ export function AccountView() {
               </li>
             ))}
             {lists.lists.length === 0 && <li className="c4-small">{t('noLists')}</li>}
-          </ul>
-        </section>
-
-        <section aria-labelledby="c4-inv-h" className="c4-block">
-          <h2 id="c4-inv-h" className="c4-h2">{t('invoices')}</h2>
-          <p className="c4-small">{t('invoiceNote')}</p>
-          <ul className="c4-rows">
-            {account.invoices.map((invoice) => (
-              <li key={invoice.number} className="c4-row" data-testid={TID.invoiceRow}>
-                <div className="c4-row-main"><p><b>{invoice.number}</b> <span className="c4-sample">{t('sampleStamp')}</span></p><p className="c4-small">{formatDate(invoice.date, locale)} · {invoice.orderId}</p></div>
-                <p className="c4-row-sum">{pricing.format(invoice.totalCents)}</p>
-              </li>
-            ))}
           </ul>
         </section>
 
@@ -144,6 +130,19 @@ export function AccountView() {
           <button type="button" className="c4-btn c4-btn-red" data-testid={TID.quoteRequest} aria-expanded={rfq} onClick={() => setRfq(!rfq)}><span>{t('newQuote')}</span></button>
           {rfq && <div className="c4-quote"><QuoteForm lines={cart.cart.map(({ sku, qty }) => ({ sku, qty }))} /></div>}
         </section>
+        <section aria-labelledby="c4-inv-h" className="c4-block">
+          <h2 id="c4-inv-h" className="c4-h2">{t('invoices')}</h2>
+          <p className="c4-small">{t('invoiceNote')}</p>
+          <ul className="c4-rows c4-ledger">
+            {account.invoices.map((invoice) => (
+              <li key={invoice.number} className="c4-row" data-testid={TID.invoiceRow}>
+                <div className="c4-row-main"><p><b>{invoice.number}</b> <span className="c4-sample">{t('sampleStamp')}</span></p><p className="c4-small">{formatDate(invoice.date, locale)} · {invoice.orderId}</p></div>
+                <p className="c4-row-sum">{pricing.format(invoice.totalCents)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
       </div>
     </div>
   )

@@ -140,6 +140,18 @@ const copy = {
   pending: ['Σε αναμονή', 'Pending'],
   in_review: ['Υπό εξέταση', 'In review'],
   quoted: ['Προσφορά διαθέσιμη', 'Quote available'],
+  addKit: ['Προσθήκη κιτ', 'Add kit'],
+  kitAdded: ['Το κιτ προστέθηκε στο καλάθι.', 'Kit added to your cart.'],
+  kitParts: ['υλικά', 'parts'],
+  products: ['Προϊόντα', 'Products'],
+  categories: ['Κατηγορίες', 'Categories'],
+  brands: ['Μάρκες', 'Brands'],
+  deliveryNote: ['Επιλέξτε τρόπο παράδοσης. Το κόστος υπολογίζεται στα σύνολα.', 'Choose how it reaches you. The cost is added to the totals.'],
+  lastOrder: ['Η τελευταία σας παραγγελία', 'Your latest order'],
+  history: ['Ιστορικό', 'History'],
+  paperwork: ['Τιμολόγια και προσφορές', 'Invoices and quotes'],
+  viscosityRow: ['Ιξώδες', 'Viscosity'],
+  inStockOnly: ['Άμεσα διαθέσιμα', 'In stock now'],
 } as const satisfies Record<string, readonly [string, string]>
 
 export function useCopy() {
@@ -148,6 +160,7 @@ export function useCopy() {
 }
 
 export const alt: Record<string, Localized> = {
+  'engine-bay': { el: 'Κινητήρας με πλαστικό κάλυμμα και εξαρτήματα στο ζεστό φως', en: 'Engine bay with cover and components in warm light' },
   'hero-car': { el: 'Αυτοκίνητο σε χαμηλό φωτισμό', en: 'Car in low light' },
   'oil-pour': { el: 'Λιπαντικό που ρέει από το δοχείο', en: 'Engine oil pouring from a container' },
   'still-timing': { el: 'Εξαρτήματα συστήματος χρονισμού', en: 'Timing system components' },

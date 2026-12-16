@@ -45,16 +45,19 @@ export function CountrySelect({ name, invalid, description }: { name?: string; i
 export function ShippingControls() {
   const { c, t, locale } = useCopy()
   const delivery = useDelivery()
-  return <fieldset className="shipping-controls">
+  return <fieldset className="shipping-controls delivery-choice">
     <legend>{t('shipping')}</legend>
+    <p className="muted delivery-note">{c('deliveryNote')}</p>
+    <div className="delivery-options">
+      {delivery.options.map((method) => <label className="delivery-option" key={method.id}>
+        <input type="radio" name="shipping" value={method.id} checked={delivery.methodId === method.id}
+          data-testid={TID.shippingOption} onChange={() => delivery.setMethod(method.id)} />
+        <span><strong>{method.name[locale]}</strong><small>{method.estimate[locale]}</small></span>
+      </label>)}
+    </div>
     {delivery.country === 'GR' && <label className="check-row pieria">
       <input type="checkbox" checked={delivery.pieria} onChange={(event) => delivery.setPieria(event.target.checked)} />
       {c('pieria')}
     </label>}
-    {delivery.options.map((method) => <label className="check-row" key={method.id}>
-      <input type="radio" name="shipping" value={method.id} checked={delivery.methodId === method.id}
-        data-testid={TID.shippingOption} onChange={() => delivery.setMethod(method.id)} />
-      <span>{method.name[locale]}<small>{method.estimate[locale]}</small></span>
-    </label>)}
   </fieldset>
 }

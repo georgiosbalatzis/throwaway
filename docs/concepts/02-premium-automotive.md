@@ -39,3 +39,14 @@ The mobile header keeps search, account, and cart within reach. Its category ind
 ## Strengths, tradeoffs, and limits
 
 The imagery and typography establish a distinct storefront while preserving visible prices and clear entry points to part codes and vehicle fitment. Large product plates leave fewer results above the fold, and narrow layouts put purchase controls below the gallery. The professional tools stay within a single account page, which is easy to enter but grows vertically with order history and saved lists. Delivery-method selection is retained during storefront navigation and resets to the destination default after a full reload. Catalog data, invoices, compatibility, contact, quotes, notifications, and orders are illustrative. Form submissions have no external recipients.
+
+## Pass 1 refinement
+
+- Hero now uses `engine-bay` (parts, not a concept car), headline low-left over a stronger left/bottom scrim.
+- Product cards: price 17.6 px in the text face, with pack size and "Με ΦΠΑ"/"Χωρίς ΦΠΑ" on the same line.
+- Listing: visible facet row above the grid (viscosity chips with counts, "Άμεσα διαθέσιμα"); the side sheet keeps the full set.
+- Home service kits: horizontal editorial strips with product photos, parts total and a "Προσθήκη κιτ" action.
+- Arrow pills reduced to the hero CTA; `ActionLink` is now a plain primary button.
+- Cart: delivery is a "Μεταφορικά" section under the lines (selectable option cards, Pieria toggle after the methods); the summary holds totals only.
+- Search suggestions: grouped (Προϊόντα with thumbnail, SKU and price; Κατηγορίες and Μάρκες as large type).
+- Account: latest order with Reorder first, then lists, history with visible "Επανάληψη" buttons, then invoices and quotes side by side.

@@ -26,6 +26,31 @@ describe('catalog', () => {
     }
   })
 
+  it('names generated variants naturally and keeps each packshot consistent with its viscosity and pack', () => {
+    const generated = PRODUCTS.filter(({ isCurated }) => !isCurated)
+    expect(generated.length).toBeGreaterThan(900)
+    for (const locale of ['el', 'en'] as const) {
+      expect(new Set(generated.map(({ title }) => title[locale])).size).toBe(generated.length)
+    }
+    const keyFor: Record<string, string> = {
+      '0W-20|4 L': 'oil-velnor-0w20-4l', '5W-30|5 L': 'oil-velnor-5w30-5l', '5W-30|1 L': 'oil-velnor-5w30-1l',
+      '5W-40|5 L': 'oil-velnor-5w40-5l', '10W-40|1 L': 'oil-velnor-10w40-1l', '15W-40|20 L': 'oil-velnor-15w40-20l',
+    }
+    let oils = 0
+    for (const product of generated) {
+      expect(product.title.el, product.sku).not.toMatch(/\(|\)|-D\d+\b/)
+      expect(product.title.en, product.sku).not.toMatch(/\(|\)|-D\d+\b/)
+      if (product.categoryId !== 'engine-oils') continue
+      oils++
+      expect(product.title.el).toMatch(/^(Συνθετικό |Ημισυνθετικό )?[Λλ]ιπαντικό /)
+      const [viscosity] = String(product.specs[0].value).split(' · ')
+      const pack = product.title.en.match(/(\d+ L)$/)![1]
+      expect(product.title.el).toContain(viscosity)
+      expect(product.images[0], product.sku).toBe(`/images/products/${keyFor[`${viscosity}|${pack}`]}.webp`)
+    }
+    expect(oils).toBeGreaterThan(50)
+  })
+
   it('uses only planned main and alternate image paths', () => {
     const plan = readFileSync(new URL('../../orchestration/asset-plan.md', import.meta.url), 'utf8')
     const productSection = plan.split('## Product images')[1].split('## Concept photography')[0]

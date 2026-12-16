@@ -1,10 +1,12 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
 import { ArrowDownRight } from 'lucide-react'
 import { CATEGORIES } from '@/shared/data/categories'
 import { CURATED_PRODUCTS } from '@/shared/data/products'
-import { usePricing } from '@/shared/state'
+import { useCart, usePricing } from '@/shared/state'
 import { useCopy } from './copy'
 import { ActionLink, Photo, Price, ProductCard, routes } from './ui'
 import { VehicleSelector } from './Vehicle'
@@ -18,9 +20,11 @@ const kits = [
 export function Home() {
   const { c, t, locale } = useCopy()
   const pricing = usePricing()
+  const cart = useCart()
+  const [added, setAdded] = useState<string | null>(null)
   return <>
     <section className="hero">
-      <Photo name="hero-car" sizes="100vw" priority decorative />
+      <Photo name="engine-bay" sizes="100vw" priority decorative />
       <div className="frame hero-content">
         <h1>{c('hero')}</h1>
         <a className="button hero-button" href="#c02-vehicle">{c('heroCta')}<span className="button-icon"><ArrowDownRight aria-hidden="true" size={18} strokeWidth={1.5} /></span></a>
@@ -47,16 +51,31 @@ export function Home() {
     <section className="service-band">
       <div className="frame">
         <h2>{c('kits')}</h2>
-        <div className="kit-grid">
+        <div className="kit-strip">
           {kits.map((kit) => {
             const products = kit.refs.flatMap((ref) => {
               const product = CURATED_PRODUCTS.find((item) => item.manufacturerRef === ref)
               return product ? [product] : []
             })
             return <article key={kit.title} className="kit">
-              <h3>{c(kit.title)}</h3>
-              <ul>{products.map((product) => <li key={product.sku}><Link href={routes.product(product.slug)}>{product.title[locale]}</Link></li>)}</ul>
-              <p>{c('kitPrice')} <Price cents={products.reduce((sum, product) => sum + pricing.unitPrice(product), 0)} /></p>
+              <div className="kit-head">
+                <h3>{c(kit.title)}</h3>
+                <p className="muted">{products.length} {c('kitParts')}</p>
+              </div>
+              <ul className="kit-parts">{products.map((product) => <li key={product.sku}>
+                <Link href={routes.product(product.slug)}>
+                  <span className="plate kit-thumb"><Image src={product.images[0]} alt="" fill sizes="120px" /></span>
+                  <span className="kit-name">{product.title[locale]}</span>
+                </Link>
+              </li>)}</ul>
+              <div className="kit-buy">
+                <p><span className="muted">{c('kitPrice')}</span> <Price cents={products.reduce((sum, product) => sum + pricing.unitPrice(product), 0)} /></p>
+                <button type="button" className="button secondary" onClick={() => {
+                  products.forEach((product) => cart.add(product.sku, 1))
+                  setAdded(kit.title)
+                }}>{c('addKit')}</button>
+                {added === kit.title && <p role="status" className="feedback">{c('kitAdded')}</p>}
+              </div>
             </article>
           })}
         </div>

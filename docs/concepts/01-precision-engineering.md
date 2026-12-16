@@ -42,3 +42,13 @@ Very fast for known-part buying; strong B2B feel; distinct from the other concep
 
 ## Tradeoffs / limitations
 Less emotional and image-driven than the retail-oriented concepts; dense ledgers need care for long Greek titles; concept is built and tested with the webpack builder inside the worktree (Turbopack rejects the symlinked node_modules).
+
+## Pass 1 refinement (composition, typography, identity, layout)
+
+- Quick order is now a true order-form grid (A/A, code, auto-filled description, qty, pack, net line total, delete); Enter moves between cells and adds rows, pasting multi-line text into a code cell or the paste box (kept open below, native textarea) fills rows. Errors are inline per row.
+- Account is an account statement: credit meter, spec-sheet meta row, then ruled tables (invoices, orders, quotes, lists) with column headers, right-aligned condensed amounts, totals rows and shape+text status markers. Section order differs from the other concepts.
+- Listing rows: category line drawing + section code column, labelled spec cells (e.g. Ιξώδες | κατηγορία | Συσκ.) at 12px, sticky column header.
+- Home: tool shortcuts are one strip; service facts are a spec-sheet table.
+- Cart: delivery is a method/estimate/cost sheet under the order lines; totals ends in a graphite payable band; fixed stepper tracks (D9).
+- Search suggestions: grouped index sheet with code column, category, price, exact-code highlight.
+- Mono is limited to codes; prices and counts use the condensed face with tabular numerals.

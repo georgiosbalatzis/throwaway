@@ -36,3 +36,12 @@ Familiar, fast, transparent, strongly testable.
 
 ## Tradeoffs and limitations
 Visually the least distinctive concept by design; dense listings on small screens are long; compare tray limited to 3 products; all data is simulated. The shared Lab button overlaps content at the left edge (shared component). Local builds in a symlinked worktree need `next build --webpack` (Turbopack cannot resolve the symlinked node_modules).
+
+## Refinement Pass 1 (composition, typography, identity, layout)
+
+- Home: the three stacked best-seller rows are now one "Ευπώλητα" row with chip tabs (low price per litre, filters, batteries, belts); on mobile only four cards show per tab.
+- Identity: prices use Saira Semi Condensed (replacing Roboto Condensed). The €/λίτρο figure is a price-tag chip with a bolt-head hole. Category tiles carry a tag-corner notch. Brand tiles became a typographic brand line with orange diamond separators.
+- Search suggestions: grouped (Προϊόντα, Κατηγορίες, Μάρκες, Κωδικός); product hits show a thumbnail, brand and SKU, price and stock.
+- PDP "Συνδυάστε με" renamed "Παρόμοια προϊόντα".
+- Mega menu verified and finished: right column shows featured products with prices plus category brands. Compare tray reworked into three slots with thumbnails and per-slot remove; the comparison table shows images.
+- Cart delivery: method tiles (ETA, name, price, "Δωρεάν") first, destination and Pieria below. Account: "Η αγορά μου" dashboard with last-order repeat, quick-order and quote tiles, a vertical tab rail with counts in a new order (Παραγγελίες, Προσφορές, Τιμολόγια, Λίστες); the guest page leads with the pro pitch and a slim guest strip.

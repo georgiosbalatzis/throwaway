@@ -118,7 +118,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Wordmark />
         <CommandSearch primary />
         <div className="tools">
-          <StoreLink className="quick-top" href={routes.quickOrder} data-testid={TID.quickOrderLink}><Icon name="bolt" /><span>{t('quickOrder')}</span></StoreLink>
+          <StoreLink className="quick-top" href={routes.quickOrder} data-testid={TID.quickOrderLink}><Icon name="bolt" /><span className="quick-label">{t('quickOrder')}</span></StoreLink>
           <StoreLink className="tool favorite-top" href={routes.favorites} aria-label={t('favorites')} data-testid={TID.wishlistLink}><Icon name="heart" /></StoreLink>
           <StoreLink className="tool" href={routes.account} aria-label={w('account')} data-testid={TID.accountLink}><Icon name="account" /></StoreLink>
           <StoreLink className="tool" href={routes.cart} aria-label={t('cart') + ' · ' + count} data-testid={TID.cartLink}><Icon name="cart" /><span className="cart-count" data-testid={TID.cartCount} data-count={count}>{count}</span></StoreLink>
@@ -163,6 +163,6 @@ export function Shell({ children }: { children: ReactNode }) {
         </footer>
       </div>
     </div>
-    {isPro && !pathname.replace(/\/$/, '').endsWith('/quick-order') && <StoreLink className="sticky-order" href={routes.quickOrder}><Icon name="bolt" />{t('quickOrder')}</StoreLink>}
+    {isPro && !/\/(quick-order|product\/[^/]+)$/.test(pathname.replace(/\/$/, '')) && <StoreLink className="sticky-order" href={routes.quickOrder}><Icon name="bolt" />{t('quickOrder')}</StoreLink>}
   </>
 }

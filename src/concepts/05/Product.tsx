@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CATEGORY_BY_ID } from '@/shared/data/categories'
 import { useProductBySlug } from '@/shared/data/useProductBySlug'
 import { COMPATIBILITY_NOTICE, VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
@@ -45,6 +45,15 @@ function Record({ product }: { product: Product }) {
   const [feedback, setFeedback] = useState('')
   const [codeFeedback, setCodeFeedback] = useState('')
   const [quote, setQuote] = useState(false)
+  const addRef = useRef<HTMLDivElement>(null)
+  const [barOn, setBarOn] = useState(false)
+  useEffect(() => {
+    const node = addRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const watch = new IntersectionObserver(([entry]) => setBarOn(!entry.isIntersecting && entry.boundingClientRect.top < 0), { threshold: 0 })
+    watch.observe(node)
+    return () => watch.disconnect()
+  }, [])
   const category = CATEGORY_BY_ID.get(product.subcategoryId ?? product.categoryId)
   const price = unitPrice(product, qty)
   const saved = wishlist.has(product.sku)
@@ -64,7 +73,7 @@ function Record({ product }: { product: Product }) {
         <div className="buy-price"><strong data-testid={TID.pdpPrice} data-cents={price}>{format(price)}</strong><span>{t(context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')} · {product.packaging[locale]}</span></div>
         <div className="warehouse-stock"><div><strong>{w('warehouse')}</strong><Stock product={product} detail /></div><small>{product.deliveryEstimate[locale]}</small></div>
         {product.stock.status === 'out_of_stock' ? <button className="button" type="button" data-testid={TID.pdpNotify} disabled={notified} onClick={() => setNotified(true)}>{w('notify')}</button>
-          : <div className="buy-actions"><Quantity value={qty} max={maxQuantity(product)} onChange={setQty} test="pdp" />
+          : <div className="buy-actions" ref={addRef}><Quantity value={qty} max={maxQuantity(product)} onChange={setQty} test="pdp" />
             <button type="button" className="button accent" data-testid={TID.pdpAddToCart} disabled={!remaining} onClick={() => {
               cart.add(product.sku, qty); setFeedback(qty > remaining ? w('limited') : w('added'))
             }}><Icon name="cart" />{t('addToCart')}</button></div>}
@@ -100,6 +109,10 @@ function Record({ product }: { product: Product }) {
         <StoreLink href={routes.home + '#vehicle'} className="text-link">{t('chooseVehicle')} <Icon name="arrow" /></StoreLink>
       </section>
     </div>
+    {barOn && product.stock.status !== 'out_of_stock' && <div className="buy-bar" role="region" aria-label={w('cartReview')}>
+      <div><strong>{format(price)}</strong><small>{t(context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</small></div>
+      <button type="button" className="button accent" disabled={!remaining} onClick={() => { cart.add(product.sku, qty); setFeedback(qty > remaining ? w('limited') : w('added')) }}><Icon name="cart" />{t('addToCart')}</button>
+    </div>}
   </>
 }
 

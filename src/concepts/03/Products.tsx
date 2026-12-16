@@ -43,15 +43,24 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   return <Compare.Provider value={{ has: (sku) => picked.includes(sku), toggle }}>
     {children}
     {picked.length > 0 && <aside className="compare-tray" aria-label={c('compareTitle')}>
-      <span><GitCompareArrows size={20} aria-hidden /> {c('compare')} <strong>{picked.length}/3</strong></span>
-      <span className="compare-codes">{products.map(({ sku }) => sku).join(' · ')}</span>
+      <span className="compare-head"><GitCompareArrows size={20} aria-hidden /> {c('compare')} <strong>{picked.length}/3</strong></span>
+      <ul className="compare-slots">{[0, 1, 2].map((slot) => {
+        const item = products[slot]
+        return <li key={slot} className={item ? 'filled' : 'empty-slot'}>
+          {item ? <>
+            <Image src={item.images[0]} alt="" width={40} height={40} sizes="40px" />
+            <span className="compare-codes">{item.sku}</span>
+            <button type="button" className="slot-remove" aria-label={c('clear') + ' · ' + item.sku} onClick={() => toggle(item.sku)}><X size={14} aria-hidden /></button>
+          </> : <span aria-hidden>+</span>}
+        </li>
+      })}</ul>
       <button className="btn primary" onClick={() => setOpen(true)}>{c('compare')}</button>
       <button className="icon-btn" aria-label={c('clear') + ' · ' + c('compare')} onClick={() => setPicked([])}><X size={20} aria-hidden /></button>
     </aside>}
     <Modal open={open} onOpenChange={setOpen} title={c('compareTitle')}>
       {products.length < 2 && <p>{c('comparePrompt')}</p>}
       <div className="table-scroll"><table className="data-table comparison">
-        <thead><tr><th scope="col">{c('code')}</th>{products.map((item) => <th scope="col" key={item.sku}><Link href={productUrl(item)} onClick={() => setOpen(false)}>{item.title[locale]}</Link></th>)}</tr></thead>
+        <thead><tr><th scope="col">{c('code')}</th>{products.map((item) => <th scope="col" key={item.sku}><Image src={item.images[0]} alt="" width={72} height={72} sizes="72px" /><Link href={productUrl(item)} onClick={() => setOpen(false)}>{item.title[locale]}</Link></th>)}</tr></thead>
         <tbody>
           <tr><th scope="row">SKU</th>{products.map((item) => <td key={item.sku}>{item.sku}</td>)}</tr>
           <tr><th scope="row">{c('price')}</th>{products.map((item) => <td key={item.sku}><Price product={item} /></td>)}</tr>
@@ -86,7 +95,7 @@ function ProductCard({ product, favorite = false }: { product: Product; favorite
       <div className="card-price"><Price product={product} />
         {isPro && <small>{c('trade')}</small>}
         {context.vatMode === 'excl' && <small>{t('vatExcl')}</small>}
-        {volume > 0 && <small>{format(Math.round(unitPrice(product) / volume))} / {c('perLitre')}</small>}
+        {volume > 0 && <small className="litre-tag">{format(Math.round(unitPrice(product) / volume))} / {c('perLitre')}</small>}
       </div>
       <Stock product={product} />
       {product.stock.status !== 'out_of_stock' && product.stock.status !== 'on_request' && <small>{product.deliveryEstimate[locale]}</small>}

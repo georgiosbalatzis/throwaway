@@ -25,22 +25,24 @@ function useDelivery(initialMethod?: string | null, initialPieria = false) {
 
 type Delivery = ReturnType<typeof useDelivery>
 
-function DeliveryControls({ delivery, checkout }: { delivery: Delivery; checkout?: boolean }) {
+function DeliveryControls({ delivery, checkout, wide }: { delivery: Delivery; checkout?: boolean; wide?: boolean }) {
   const { c, locale } = useCopy()
   const { items } = useCart()
   const pricing = usePricing()
-  return <section className="shipping-controls">
-    <h2>{c('destination')}</h2>
-    <label className="country-label">{c('country')}<select name="country" value={delivery.country} onChange={(event) => delivery.setCountry(event.target.value as Country)}>
-      <option value="GR">{c('GR')}</option><option value="CY">{c('CY')}</option>
-    </select></label>
+  return <section className={`shipping-controls${wide ? ' wide' : ''}`}>
+    <div className="section-rule"><h2>{c('destination')}</h2>
+      <label className="country-label">{c('country')}<select name="country" value={delivery.country} onChange={(event) => delivery.setCountry(event.target.value as Country)}>
+        <option value="GR">{c('GR')}</option><option value="CY">{c('CY')}</option>
+      </select></label>
+    </div>
     {delivery.country === 'GR' && <label className="check-label"><input type="checkbox" checked={delivery.isPieria} onChange={(event) => delivery.setPieria(event.target.checked)} />{c('pieria')}</label>}
     <fieldset><legend>{c('method')}</legend>
+      <div className="ship-head" aria-hidden="true"><span /><span>{c('method')}</span><span>{c('estimate')}</span><span>{c('cost')}</span></div>
       {delivery.options.map((method) => {
         const cents = pricing.totals(items, { methodId: method.id, isPieria: delivery.isPieria }).shippingCents
         return <label key={method.id} className="shipping-choice">
           <input type="radio" name={checkout ? 'checkoutShipping' : 'cartShipping'} data-testid={TID.shippingOption} value={method.id} checked={delivery.methodId === method.id} onChange={() => delivery.setSelected(method.id)} />
-          <span><b>{method.name[locale]}</b><small>{method.estimate[locale]}</small></span><strong className="money">{pricing.format(cents)}</strong>
+          <b>{method.name[locale]}</b><span>{method.estimate[locale]}</span><strong className="money">{pricing.format(cents)}</strong>
         </label>
       })}
     </fieldset>
@@ -73,20 +75,22 @@ export function Cart() {
   return <div className="container content">
     <PageHeading title={t('cart')} />
     {cart.items.length === 0 ? <Empty testId={TID.cartEmpty}>{t('emptyCart')}</Empty> : <div className="cart-grid">
-      <section className="cart-ledger" aria-label={c('orderSheet')}>
-        <div className="cart-head" aria-hidden="true"><span>{c('product')}</span><span>{t('quantity')}</span><span>{t('total')}</span><span /></div>
-        {cart.items.map(({ product, qty, sku }) => {
-          const line = pricing.linePrice(product, qty)
-          return <article className="cart-line" data-testid={TID.cartLine} data-sku={sku} data-cents={line.displayedCents} key={sku}>
-            <div className="cart-item-name"><Link href={routes.product(product.slug)}>{product.title[locale]}</Link><code>{sku}</code><Stock product={product} /></div>
-            <Quantity value={qty} max={maxQuantity(product)} onChange={(value) => cart.setQty(sku, value)} kind="cart" />
-            <strong className="money">{pricing.format(line.displayedCents)}</strong>
-            <button type="button" className="icon-button" data-testid={TID.cartLineRemove} aria-label={`${t('remove')} · ${sku}`} onClick={() => cart.remove(sku)}><Trash2 size={18} /></button>
-          </article>
-        })}
-      </section>
+      <div className="cart-main">
+        <section className="cart-ledger" aria-label={c('orderSheet')}>
+          <div className="cart-head" aria-hidden="true"><span>{c('product')}</span><span>{t('quantity')}</span><span>{t('total')}</span><span /></div>
+          {cart.items.map(({ product, qty, sku }) => {
+            const line = pricing.linePrice(product, qty)
+            return <article className="cart-line" data-testid={TID.cartLine} data-sku={sku} data-cents={line.displayedCents} key={sku}>
+              <div className="cart-item-name"><Link href={routes.product(product.slug)}>{product.title[locale]}</Link><code>{sku}</code><Stock product={product} /></div>
+              <Quantity value={qty} max={maxQuantity(product)} onChange={(value) => cart.setQty(sku, value)} kind="cart" />
+              <strong className="money">{pricing.format(line.displayedCents)}</strong>
+              <button type="button" className="icon-button" data-testid={TID.cartLineRemove} aria-label={`${t('remove')} · ${sku}`} onClick={() => cart.remove(sku)}><Trash2 size={18} /></button>
+            </article>
+          })}
+        </section>
+        <DeliveryControls delivery={delivery} wide />
+      </div>
       <aside className="summary-box">
-        <DeliveryControls delivery={delivery} />
         <Totals delivery={delivery} />
         <ButtonLink className="btn-primary" href={checkout} data-testid={TID.cartCheckout}>{t('checkout')} <ArrowRight size={17} /></ButtonLink>
       </aside>

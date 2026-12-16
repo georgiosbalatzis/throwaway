@@ -119,7 +119,7 @@ function Header() {
         {isPro && <Link className="header-quick" href={routes.quickOrder}>{t('quickOrder')}</Link>}
         <Link data-testid={TID.accountLink} href={routes.account} aria-label={c('account')} title={c('account')}><UserRound size={20} /></Link>
         <Link data-testid={TID.wishlistLink} href={routes.favorites} aria-label={t('favorites')} title={t('favorites')}><Heart size={20} /></Link>
-        <Link data-testid={TID.cartLink} href={routes.cart} aria-label={`${t('cart')} (${count})`} title={t('cart')}><ShoppingCart size={20} /><span aria-hidden="true" data-testid={TID.cartCount} data-count={count}>{count}</span></Link>
+        <Link data-testid={TID.cartLink} href={routes.cart} title={t('cart')}><ShoppingCart size={20} /><span className="vh">{t('cart')}</span><span data-testid={TID.cartCount} data-count={count}>{count}</span></Link>
       </nav>
     </div>
     <nav className="catalog-nav" aria-label={c('catalog')}><div className="container">

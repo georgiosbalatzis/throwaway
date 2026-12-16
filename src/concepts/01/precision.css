@@ -441,3 +441,6 @@
   .c01 .dialog[open] { position: static; width: 100%; border: 0; max-height: none; }
   .c01 .dialog::backdrop { background: transparent; }
 }
+.c01 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.c01 .pro-banner > .btn { background: transparent; color: var(--white); border-color: var(--white); }
+.c01 .pro-banner > .btn:hover:not(:disabled) { background: rgba(255,255,255,.14); }

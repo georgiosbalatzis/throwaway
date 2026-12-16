@@ -1,0 +1,17 @@
+page|perf|a11y|bp|seo|CLS|LCP|TBT
+c01-desktop|100|100|96|54|0.000|0.4s|0ms
+c01-mobile|86|100|96|54|0.000|4.2s|19ms
+c02-desktop|99|100|96|54|0.000|0.8s|0ms
+c02-mobile|95|100|96|54|0.000|3.0s|24ms
+c02-product-desktop|95|100|96|54|0.134|0.5s|0ms
+c02-product-mobile|98|100|96|54|0.000|2.4s|57ms
+c03-category-desktop|88|100|96|54|0.237|0.8s|0ms
+c03-category-mobile|92|98|96|54|0.000|3.3s|89ms
+c03-desktop|100|100|96|54|0.000|0.8s|0ms
+c03-mobile|88|100|96|54|0.000|3.9s|26ms
+c04-desktop|99|100|96|54|0.000|1.0s|0ms
+c04-mobile|82|100|96|54|0.000|4.9s|7ms
+c05-desktop|100|100|96|54|0.000|0.4s|0ms
+c05-mobile|97|100|96|54|0.000|2.5s|20ms
+gallery-desktop|100|100|96|54|0.000|0.5s|0ms
+gallery-mobile|100|100|96|54|0.000|1.5s|42ms

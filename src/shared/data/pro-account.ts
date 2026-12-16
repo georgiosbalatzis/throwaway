@@ -25,7 +25,7 @@ const previousOrders: Order[] = history.map(([date, status, orderLines], index) 
 }))
 
 const savedLists: SavedList[] = [
-  { id: 'small-car-service', name: { el: 'Service μικρών ΙΧ', en: 'Small car servicing' }, lines: lines(['VN-S530C3-5', 4], ['KV-O681', 4], ['PU-C215', 4]) },
+  { id: 'small-car-service', name: { el: 'Σέρβις μικρών ΙΧ', en: 'Small car servicing' }, lines: lines(['VN-S530C3-5', 4], ['KV-O681', 4], ['PU-C215', 4]) },
   { id: 'commercial-filters', name: { el: 'Φορτηγά — φίλτρα', en: 'Truck filters' }, lines: lines(['KV-O932', 3], ['KV-F912', 2], ['PU-A248R', 2]) },
   { id: 'workshop-supplies', name: { el: 'Αναλώσιμα συνεργείου', en: 'Workshop consumables' }, lines: lines(['WK-NXL10', 1], ['WK-B500X12', 2], ['WK-T280', 4]) },
 ]

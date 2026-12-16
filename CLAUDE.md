@@ -6,4 +6,6 @@
   (wraps `~/.claude/scripts/codex-worker.sh`; runs and `metrics.jsonl` land in `orchestration/runs/`).
 - Worker rules, folder ownership and report format: `AGENTS.md`. Product context: `PRODUCT.md`.
 - Codex workers never commit; Claude stages by explicit path and commits.
-- Delivery scope for this project: local only. No publishing, deployment, purchases or paid services.
+- Delivery scope: the owner authorised publishing ONLY to GitHub Pages from `georgiosbalatzis/throwaway`
+  (push `main`; `.github/workflows/pages.yml` builds with `BASE_PATH=/throwaway`). Push only verified builds
+  (typecheck, lint, unit, full Playwright at `/throwaway`). No other deployment, purchases or paid services.

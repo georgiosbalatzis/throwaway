@@ -28,7 +28,7 @@ export function QuickOrder() {
           setParsed(parseQuickOrder(input))
           setMessage(null)
         }}>
-          <label>{c('quickCodes')}<textarea rows={9} spellCheck={false} value={input} placeholder={example} data-testid={TID.quickOrderInput}
+          <label>{c('quickCodes')}<textarea name="codes" autoComplete="off" rows={9} spellCheck={false} value={input} placeholder={example} data-testid={TID.quickOrderInput}
             onChange={(event) => { setInput(event.target.value); setParsed(null); setMessage(null) }} /></label>
           <div className="line-actions">
             <button type="submit" className="button primary" data-testid={TID.quickOrderParse}>{c('checkCodes')}</button>
@@ -36,7 +36,7 @@ export function QuickOrder() {
           </div>
         </form>
       </div>
-      <section className="quick-results">
+      <section className="quick-results" aria-live="polite">
         {parsed && <>
           {parsed.lines.length > 0 && <ul className="account-rows">
             {parsed.lines.map(({ sku, qty, product }) => <li key={sku} data-testid={TID.quickOrderLine} data-sku={sku}>

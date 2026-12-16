@@ -36,6 +36,8 @@ function ListingContent({ slug }: { slug?: string }) {
     : listing.query.trim() ? searchProducts(listing.query) : PRODUCTS
   const fitted = vehicleId ? applyFilters(source, { vehicle: [vehicleId] }) : source
   const options = getFacets(fitted, listing.filters, pricing.unitPrice)
+  const visibleFacets = facets.filter((facet) => options[facet].length > 0)
+    .sort((a, b) => Number(options[a].length === 1) - Number(options[b].length === 1))
   const matching = sortProducts(applyFilters(fitted, listing.filters, pricing.unitPrice), listing.sort, locale, pricing.unitPrice)
   const result = paginate(matching, listing.page, 12)
   const active = FACETS.flatMap((facet) => (listing.filters[facet] ?? []).map((value) => ({ facet, value })))
@@ -112,7 +114,7 @@ function ListingContent({ slug }: { slug?: string }) {
       {result.page < result.pageCount && <Link className="button secondary" href={url({ page: result.page + 1 })} data-testid={TID.paginationNext}>{c('next')}</Link>}
     </nav>}
     {filterOpen && <Modal title={t('filters')} onClose={() => setFilterOpen(null)} className="side-sheet filter-sheet" testId={TID.filterPanel} nonModal={filterOpen === 'panel'}>
-      {facets.map((facet) => options[facet].length > 0 && <fieldset className="filter-field" key={facet}>
+      {visibleFacets.map((facet) => <fieldset className="filter-field" key={facet}>
         <legend>{c(facet)}</legend>
         {options[facet].map(({ value, count }) => <label className="check-row" key={value}>
           <input type="checkbox" checked={listing.filters[facet]?.includes(value) ?? false}

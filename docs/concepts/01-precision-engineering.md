@@ -63,4 +63,6 @@ Less emotional and image-driven than the retail-oriented concepts; dense ledgers
 
 ## Pass 2 QA
 
+- Mobile quick-order rows retain visible code and quantity labels.
+
 - Stacked product ledger rows below 1200px on both the home and listing pages, giving product names and labelled specifications room to wrap naturally. Specification cells now wrap as a group without splitting Greek words on narrow screens.

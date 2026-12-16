@@ -229,14 +229,14 @@ export function QuickOrder() {
         </tr></thead>
         <tbody>{checked.map(({ row, product, issue, max }, index) => <tr key={row.id} data-testid={product && !issue ? TID.quickOrderLine : undefined} data-sku={product && !issue ? product.sku : undefined} data-state={issue ? 'error' : product ? 'ok' : 'empty'}>
           <td className="no">{String(index + 1).padStart(2, '0')}</td>
-          <td><input className="cell code-cell" name={`code-${row.id}`} data-cell={`${index}-code`} aria-label={`${c('code')} · ${index + 1}`} value={row.code} autoComplete="off" spellCheck={false}
+          <td><span className="quick-cell-label" aria-hidden="true">{c('code')}</span><input className="cell code-cell" name={`code-${row.id}`} data-cell={`${index}-code`} aria-label={`${c('code')} · ${index + 1}`} value={row.code} autoComplete="off" spellCheck={false}
             aria-invalid={row.touched && (issue === 'unknown' || issue === 'stock') || undefined} aria-describedby={row.touched && issue && issue !== 'quantity' ? `c01-row-error-${row.id}` : undefined}
             onChange={(event) => edit(row.id, { code: event.target.value })} onBlur={() => row.code.trim() && !row.touched && edit(row.id, { touched: true })}
             onKeyDown={(event) => move(event, index, 'code')} onPaste={paste} /></td>
           <td className="desc">{product ? <><Link href={routes.product(product.slug)}>{product.title[locale]}</Link><span className="desc-meta"><code>{product.manufacturerRef}</code><Stock product={product} /></span></> : <span className="placeholder" aria-hidden="true">—</span>}
             {issue && row.touched && <span className="field-error" id={`c01-row-error-${row.id}`} data-testid={TID.quickOrderError}>{row.code.trim()} · {c(reasons[issue])}{max ? ` (≤ ${max})` : ''}</span>}
           </td>
-          <td><input className="cell qty-cell" name={`qty-${row.id}`} type="number" min={1} max={product ? Math.max(1, maxQuantity(product)) : MAX_CART_QTY} inputMode="numeric" data-cell={`${index}-qty`} aria-label={`${t('quantity')} · ${index + 1}`}
+          <td><span className="quick-cell-label" aria-hidden="true">{t('quantity')}</span><input className="cell qty-cell" name={`qty-${row.id}`} type="number" min={1} max={product ? Math.max(1, maxQuantity(product)) : MAX_CART_QTY} inputMode="numeric" data-cell={`${index}-qty`} aria-label={`${t('quantity')} · ${index + 1}`}
             aria-invalid={row.touched && issue === 'quantity' || undefined} aria-describedby={row.touched && issue === 'quantity' ? `c01-row-error-${row.id}` : undefined}
             placeholder={product ? '1' : ''} value={row.qty} onChange={(event) => edit(row.id, { qty: event.target.value })} onBlur={() => row.code.trim() && !row.touched && edit(row.id, { touched: true })} onKeyDown={(event) => move(event, index, 'qty')} /></td>
           <td className="pack">{product?.packaging[locale]}</td>

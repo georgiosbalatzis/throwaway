@@ -12,7 +12,7 @@ import type { Product } from '@/shared/domain/types'
 import { useAuth, useCart, usePricing, useVehicle, useWishlist } from '@/shared/state'
 import { TID } from '@/shared/testing/contract'
 import { useCopy } from './copy'
-import { Modal, Page, Price, Quantity, routes } from './ui'
+import { Modal, Price, Quantity, routes } from './ui'
 import { QuoteForm } from './Forms'
 import { CartPreview } from './Cart'
 
@@ -61,19 +61,24 @@ function Detail({ product }: { product: Product }) {
         <p className="product-brand">{product.brand}</p>
         <h1 data-testid={TID.pdpTitle}>{product.title[locale]}</h1>
         <p>{product.shortDescription[locale]}</p>
-        <div className="detail-price"><Price cents={pricing.unitPrice(product, qty)} testId={TID.pdpPrice} /><small>{t(pricing.context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</small></div>
         <Stock product={product} testId={TID.pdpStock} />
         <p className="muted">{product.packaging[locale]} / {product.manufacturerRef}</p>
-        {max > 0 ? <>
-          <Quantity ids={{ input: TID.pdpQtyInput, inc: TID.pdpQtyInc, dec: TID.pdpQtyDec }} value={qty} max={max} onChange={setQty} />
-          <button type="button" className="button primary purchase" data-testid={TID.pdpAddToCart} onClick={() => {
+        {max > 0 && <Quantity ids={{ input: TID.pdpQtyInput, inc: TID.pdpQtyInc, dec: TID.pdpQtyDec }} value={qty} max={max} onChange={setQty} />}
+        <div className="purchase-dock">
+          <div className="detail-price">
+            <Price cents={pricing.unitPrice(product, qty)} testId={TID.pdpPrice} />
+            <small>{t(pricing.context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</small>
+          </div>
+          {max > 0 ? <button type="button" className="button primary purchase" data-testid={TID.pdpAddToCart} onClick={() => {
             if (remaining < qty) { setMessage('quantityLimit'); return }
             cart.add(product.sku, qty)
             setMessage('added')
-          }}>{t('addToCart')}</button>
-        </> : <button type="button" className="button primary purchase" data-testid={TID.pdpNotify} onClick={() => setMessage('notifyDone')}>{c('notify')}</button>}
-        <p role="status" className="feedback" hidden={!message}>{message && c(message)}</p>
-        {message === 'added' && <button className="text-link" type="button" onClick={() => setDialog('cart')}>{c('cartPreview')}</button>}
+          }}>{t('addToCart')}</button> : <button type="button" className="button primary purchase" data-testid={TID.pdpNotify} onClick={() => setMessage('notifyDone')}>{c('notify')}</button>}
+          <div className="purchase-feedback">
+            <p role="status" className={message === 'quantityLimit' ? 'field-error' : 'feedback'}>{message && c(message)}</p>
+            {message === 'added' && <button className="text-link" type="button" onClick={() => setDialog('cart')}>{c('cartPreview')}</button>}
+          </div>
+        </div>
         <div className="buy-actions">
           <button className="text-link" type="button" aria-pressed={favorite} data-testid={TID.pdpWishlist} onClick={() => wishlist.toggle(product.sku)}>
             <Heart size={17} strokeWidth={1.5} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />{c(favorite ? 'removeFavorite' : 'addFavorite')}
@@ -114,5 +119,5 @@ function Detail({ product }: { product: Product }) {
 export function ProductDetail({ slug }: { slug: string }) {
   const product = useProductBySlug(slug)
   const { c } = useCopy()
-  return product ? <Detail key={product.sku} product={product} /> : <Page title={c('loading')} />
+  return product ? <Detail key={product.sku} product={product} /> : <div className="frame loading-state" role="status">{c('loading')}</div>
 }

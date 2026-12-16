@@ -36,23 +36,29 @@ export function VehicleSelector() {
         if (engineId) setVehicle(engineId)
       }}>
         <span>{c('vehicleSentence')}</span>
-        <select aria-label={c('make')} data-testid={TID.vehicleMake} value={makeId} onChange={(event) => {
+        <select name="make" aria-label={c('make')} data-testid={TID.vehicleMake} value={makeId} onChange={(event) => {
           setMake(event.target.value); setModel(''); setEngine('')
         }}>
           <option value="">{c('make')}</option>
           {VEHICLES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <select aria-label={c('model')} data-testid={TID.vehicleModel} value={modelId} disabled={!make} onChange={(event) => {
+        <select name="model" aria-label={c('model')} data-testid={TID.vehicleModel} value={modelId} disabled={!make} onChange={(event) => {
           setModel(event.target.value); setEngine('')
         }}>
           <option value="">{c('model')}</option>
           {make?.models.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <select aria-label={c('engine')} data-testid={TID.vehicleEngine} value={engineId} disabled={!model} onChange={(event) => setEngine(event.target.value)}>
+        <select name="engine" aria-label={c('engine')} data-testid={TID.vehicleEngine} value={engineId} disabled={!model} onChange={(event) => setEngine(event.target.value)}>
           <option value="">{c('engine')}</option>
           {model?.engines.map((item) => <option key={item.id} value={item.id}>{item.label} ({item.years.join('–')})</option>)}
         </select>
-        <button type="submit" className="button primary" data-testid={TID.vehicleApply} disabled={!engineId}>{c('applyVehicle')}</button>
+        <div className="vehicle-submit">
+          <button type="submit" className="button primary" data-testid={TID.vehicleApply} disabled={!engineId}
+            aria-describedby={engineId ? undefined : 'c02-vehicle-hint'}>{c('applyVehicle')}</button>
+          <p id="c02-vehicle-hint" className="muted" role="status" hidden={Boolean(engineId)}>
+            {c(!make ? 'chooseMake' : !model ? 'chooseModel' : 'chooseEngine')}
+          </p>
+        </div>
       </form>
       <VehicleCurrent browse />
     </div>

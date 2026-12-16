@@ -40,16 +40,30 @@ export function Modal({ title, onClose, children, className = '', testId, nonMod
     else dialog?.showModal()
     dialog?.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
     return () => {
-      const restore = dialog?.contains(document.activeElement)
+      const restore = !nonModal || dialog?.contains(document.activeElement)
       if (dialog?.open) dialog.close()
       if (restore && previous instanceof HTMLElement) previous.focus({ preventScroll: true })
     }
   }, [nonModal])
+  useEffect(() => {
+    if (!nonModal) return
+    function closeOnEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector(':modal')) onClose()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [nonModal, onClose])
   return (
     <dialog ref={ref} className={`modal ${className}`} aria-labelledby={id} onKeyDown={(event) => {
-      if (nonModal && event.key === 'Escape') {
+      if (nonModal || event.key !== 'Tab') return
+      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
+      )).filter((control) => !control.matches(':disabled') && control.getClientRects().length > 0)
+      const boundary = event.shiftKey ? controls[0] : controls.at(-1)
+      if (event.target === boundary) {
         event.preventDefault()
-        onClose()
+        const next = event.shiftKey ? controls.at(-1) : controls[0]
+        next?.focus()
       }
     }} onCancel={(event) => {
       event.preventDefault()

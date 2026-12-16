@@ -50,3 +50,14 @@ The imagery and typography establish a distinct storefront while preserving visi
 - Cart: delivery is a "Μεταφορικά" section under the lines (selectable option cards, Pieria toggle after the methods); the summary holds totals only.
 - Search suggestions: grouped (Προϊόντα with thumbnail, SKU and price; Κατηγορίες and Μάρκες as large type).
 - Account: latest order with Reorder first, then lists, history with visible "Επανάληψη" buttons, then invoices and quotes side by side.
+
+## Pass 2
+
+- The vehicle sentence wraps inline on phones. The apply button has an outlined disabled state and names the next required selection.
+- The home oil selection uses two columns on phones and at the narrow tablet breakpoint. Service-kit names wrap in full.
+- The phone product page keeps the unit price, VAT mode and purchase or notification action in a fixed bottom bar. The bar uses the same quantity and cart state as the rest of the page and shows the action result beside the price.
+- Filter groups with multiple choices appear before groups with one. The desktop filter panel supports Escape and stays open while users adjust chips. On phones it traps focus as a modal. The catalog and search dialogs cycle focus and restore it on close. Search scrolls the active keyboard suggestion into view.
+- The latest order and history keep their visible reorder buttons. Their accessible names now include the order number.
+- Disabled controls, checkout progress, PDP feedback and low stock have distinct treatments. Concept copy was reviewed in Greek and English. The service kits pair actual kit contents. The PDP has no accessory or alternatives section.
+
+TypeScript and concept ESLint passed. The webpack export completed using locally cached copies of the storefront fonts after the sandbox denied access to Google Fonts. The sandbox also denied the localhost listener on port 3320 and the connection to the shared Chromium server. The desktop and mobile contract runs, responsive measurements and screenshot review are pending.

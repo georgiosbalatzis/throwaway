@@ -17,3 +17,4 @@ artifacts/lighthouse/*.tmp*
 # raw worker transcripts (reports + metrics are kept)
 orchestration/runs/**/log.txt
 orchestration/runs/**/prompt.md
+artifacts/lighthouse/**/*.json

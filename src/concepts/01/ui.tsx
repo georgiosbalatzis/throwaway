@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react'
-import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { BRAND } from '@/shared/config/brand'
 import { VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
 import { useLocale } from '@/shared/i18n/LocaleProvider'
@@ -43,7 +43,7 @@ export function Empty({ children, testId }: { children: ReactNode; testId?: stri
 
 export function Loading() {
   const { c } = useCopy()
-  return <div className="container content" role="status">{c('loading')}</div>
+  return <div className="container content"><p className="loading-sheet" role="status">{c('loading')}</p></div>
 }
 
 export function VehicleCurrent({ onClear }: { onClear?: () => void }) {
@@ -83,31 +83,51 @@ export function Quantity({ value, max, onChange, kind }: { value: number; max: n
 export function useCartFeedback() {
   const cart = useCart()
   const { c } = useCopy()
-  const [feedback, setFeedback] = useState({ text: '', id: 0 })
-  function report(text: string) { setFeedback((previous) => ({ text, id: previous.id + 1 })) }
-  return { cart, feedback, report, add: (sku: string, qty: number) => { cart.add(sku, qty); report(c('added')) } }
+  type Notice = CopyKey | ((translate: typeof c) => string)
+  const [notice, setNotice] = useState<{ message?: Notice; id: number }>({ id: 0 })
+  const feedback = { text: typeof notice.message === 'function' ? notice.message(c) : notice.message ? c(notice.message) : '', id: notice.id }
+  function report(message?: Notice) { setNotice((previous) => ({ message, id: previous.id + 1 })) }
+  return { cart, feedback, report, add: (sku: string, qty: number) => { cart.add(sku, qty); report('added') } }
 }
 
 export function Feedback({ text, id }: { text: string; id: number }) {
-  return <div role="status" className="feedback">{text && <span key={id}><Check size={16} />{text}</span>}</div>
+  return <div role="status" className="feedback">{text && <span key={id}><Check size={16} aria-hidden="true" />{text}</span>}</div>
 }
 
 export function Field({ label, error, id, children }: { label: string; error?: string; id: string; children: ReactNode }) {
   return <div className="field"><label htmlFor={id}>{label}</label>{children}{error && <span className="field-error" id={`${id}-error`}>{error}</span>}</div>
 }
 
-export function Dialog({ trigger, title, children, drawer, testId }: { trigger: (open: () => void, id: string) => ReactNode; title: string; children: (close: () => void) => ReactNode; drawer?: boolean; testId?: string }) {
+export function Dialog({ trigger, title, children, drawer, testId }: { trigger: (open: (event: MouseEvent<HTMLButtonElement>) => void, id: string) => ReactNode; title: string; children: (close: () => void) => ReactNode; drawer?: boolean; testId?: string }) {
   const { c } = useCopy()
   const id = useId()
   const dialog = () => document.getElementById(id) as HTMLDialogElement | null
   const close = () => dialog()?.close()
+  function open(event: MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.focus({ preventScroll: true })
+    dialog()?.showModal()
+  }
   return <>
-    {trigger(() => dialog()?.showModal(), id)}
-    <dialog id={id} aria-labelledby={`${id}-title`} className={drawer ? 'dialog drawer' : 'dialog'} data-testid={testId}>
+    {trigger(open, id)}
+    <dialog id={id} aria-labelledby={`${id}-title`} className={drawer ? 'dialog drawer' : 'dialog'} data-testid={testId} onKeyDown={cycleDialogFocus}>
       <div className="dialog-heading"><h2 id={`${id}-title`}>{title}</h2><button className="btn" type="button" onClick={close}>{c('close')}</button></div>
       {children(close)}
     </dialog>
   </>
+}
+
+export function cycleDialogFocus(event: KeyboardEvent<HTMLDialogElement>) {
+  if (event.key !== 'Tab') return
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+    'a[href], button, input, select, textarea, summary, [tabindex]',
+  )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.checkVisibility({ checkVisibilityCSS: true }))
+  const first = items[0]
+  const last = items.at(-1)
+  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    event.preventDefault()
+    const next = event.shiftKey ? last : first
+    next?.focus()
+  }
 }
 
 export function ButtonLink({ className, ...props }: ComponentProps<typeof Link>) {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowDownRight, Heart, Menu, Search, ShoppingCart, UserRound } from 'lucide-react'
-import { Fragment, useId, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { BRAND } from '@/shared/config/brand'
 import { CATEGORIES, CATEGORY_BY_ID } from '@/shared/data/categories'
@@ -37,7 +37,7 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const trimmed = query.trim()
-  const data = open && trimmed.length >= 2 ? suggest(trimmed, 4) : null
+  const data = trimmed.length >= 2 ? suggest(trimmed, 4) : null
   const exact = mode === 'code' ? resolveProductCode(trimmed) : undefined
   const results = routes.search(trimmed)
   const scoped = (url: string) => vehicleId ? `${url}${url.includes('?') ? '&' : '?'}vehicle=${encodeURIComponent(vehicleId)}` : url
@@ -54,6 +54,9 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
   ] : []
   const groupTitle = { exact: 'exactCode', product: 'suggestProducts', index: 'suggestIndex', brand: 'suggestBrands', hint: 'codeSearch' } as const
   const visible = open && suggestions.length > 0
+  useEffect(() => {
+    if (visible && active >= 0) document.getElementById(`${id}-option-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [active, id, visible])
   function navigate(url: string) {
     setOpen(false)
     setActive(-1)
@@ -71,15 +74,20 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
     <div className="search-control">
       <input id={id} role="combobox" aria-label={mode === 'code' ? c('codeHint') : c('keyword')} aria-autocomplete="list" aria-expanded={visible}
         aria-controls={visible ? `${id}-suggestions` : undefined} aria-activedescendant={visible && suggestions[active] ? `${id}-option-${active}` : undefined}
-        data-testid={primary ? TID.searchInput : undefined} placeholder={mode === 'code' ? c('codeHint') : c('keyword')} value={query} autoComplete="off"
+        data-testid={primary ? TID.searchInput : undefined} name="q" placeholder={mode === 'code' ? c('codeHint') : c('keyword')} value={query} autoComplete="off" spellCheck={false}
         onFocus={() => setOpen(true)} onChange={(event) => { setQuery(event.target.value); setActive(-1); setOpen(true) }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') { setActive(-1); setOpen(false) }
+          if (event.key === 'Escape' && visible) {
+            event.preventDefault()
+            event.stopPropagation()
+            setActive(-1)
+            setOpen(false)
+          }
           if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
-          if (!trimmed) return
+          if (!suggestions.length) return
           event.preventDefault()
           setOpen(true)
-          if (visible) setActive((index) => event.key === 'ArrowDown' ? (index + 1) % suggestions.length : (index <= 0 ? suggestions.length - 1 : index - 1))
+          setActive((index) => event.key === 'ArrowDown' ? (index + 1) % suggestions.length : (index <= 0 ? suggestions.length - 1 : index - 1))
         }} />
       <button className="btn btn-primary" type="submit" aria-label={c('search')}><Search size={20} /></button>
       {visible && <ul className="suggestions" id={`${id}-suggestions`} data-testid={primary ? TID.searchSuggestions : undefined} role="listbox" aria-label={c('suggestions')}>
@@ -105,7 +113,7 @@ function Header() {
       <span className="market">{locale === 'el' ? BRAND.city : BRAND.cityEn} / GR</span>
       <span className="trade-mark" data-pro={isPro}>{c(isPro ? 'pro' : 'guest')}</span>
       <button className="utility-button" type="button" data-testid={TID.vatToggle} data-mode={vatMode} onClick={toggleVatMode}>{t(vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</button>
-      <div className="languages" role="group" aria-label="Language">
+      <div className="languages" role="group" aria-label={c('language')}>
         <button type="button" lang="el" aria-label="EL — Ελληνικά" aria-pressed={locale === 'el'} data-testid={TID.langEl} onClick={() => setLocale('el')}>EL</button>
         <button type="button" lang="en" aria-label="EN — English" aria-pressed={locale === 'en'} data-testid={TID.langEn} onClick={() => setLocale('en')}>EN</button>
       </div>
@@ -141,7 +149,10 @@ function Header() {
 function Footer() {
   const { c, t, locale } = useCopy()
   return <footer className="site-footer"><div className="container footer-grid">
-    <div><Wordmark /><p>{c('demo')}</p><dl><dt>{c('city')}</dt><dd>{locale === 'el' ? BRAND.city : BRAND.cityEn}</dd><dt>{c('email')}</dt><dd>{BRAND.email}</dd></dl></div>
+    <div><Wordmark /><p>{c('demo')}</p><dl>
+      <div><dt>{c('city')}:</dt><dd>{locale === 'el' ? BRAND.city : BRAND.cityEn}</dd></div>
+      <div><dt>{c('email')}:</dt><dd>{BRAND.email}</dd></div>
+    </dl></div>
     <div><h2>{c('catalog')}</h2>{CATEGORIES.map((entry) => <Link key={entry.id} href={routes.category(entry.slug)}>{entry.name[locale]}</Link>)}</div>
     <div><h2>{c('tools')}</h2><Link href={routes.account}>{t('proAccount')}</Link><Link href={routes.quickOrder}>{t('quickOrder')}</Link><Link href={routes.contact}>{t('contact')}</Link></div>
     <div><h2>{c('services')}</h2>{SHIPPING_METHODS.slice(0, 4).map((entry) => <p key={entry.id}>{entry.name[locale]}</p>)}</div>

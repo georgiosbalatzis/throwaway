@@ -329,9 +329,8 @@
 .c05 .sort-head[data-active] svg, .c05 .sort-head:hover svg { opacity: 1; }
 .c05 .sort-head[data-active] { color: var(--lime); }
 .c05 .sr-dir { font-style: normal; }
-.c05 .bulk-bar { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .6rem .75rem; margin-top: .6rem; background: var(--ink); color: var(--paper); border-radius: var(--radius); }
-.c05 .bulk-bar:not([data-open]) { background: var(--wash); color: var(--muted); }
-.c05 .bulk-bar:not([data-open]) .button { display: none; }
+.c05 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .6rem .75rem; margin-top: .6rem; background: var(--ink); color: var(--paper); border-radius: var(--radius); }
+@media (min-width: 740px) { .c05 .bulk-bar { position: sticky; bottom: .75rem; z-index: 3; box-shadow: 0 0 0 1px var(--ink); } }
 .c05 .bulk-bar small { color: inherit; }
 .c05 .bulk-bar .button { margin-left: auto; }
 .c05 .facet-options label { gap: .4rem; font-size: .88rem; }

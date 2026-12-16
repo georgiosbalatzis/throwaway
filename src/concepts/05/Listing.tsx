@@ -164,8 +164,8 @@ export default function Listing({ slug }: { slug?: string }) {
             <span className="head-price">{sortHead('price-asc', w(isPro ? 'proPrice' : 'unitPrice'))}</span>{isPro && <span>{w('tiers')}</span>}<span>{t('quantity')}</span></div>
           <ul className="catalog-list" data-pro={isPro ? 'true' : undefined}>{result.items.map((product) => <ProductRow product={product} key={product.sku} qty={qtys[product.sku] ?? 1} setQty={(value) => setQtys((current) => ({ ...current, [product.sku]: value }))}
             picked={picked.has(product.sku)} onPick={(value) => setPicked((current) => { const next = new Set(current); if (value) next.add(product.sku); else next.delete(product.sku); return next })} />)}</ul>
-          <div className="bulk-bar" data-open={picked.size > 0 ? 'true' : undefined}><span>{picked.size} {w('selected')}</span>
-            <button type="button" className="button accent" disabled={!picked.size} onClick={addPicked}><Icon name="plus" />{w('addSelected')}</button>{bulkMessage && <small role="status">{bulkMessage}</small>}</div>
+          {picked.size > 0 && <div className="bulk-bar"><span>{picked.size} {w('selected')}</span>
+            <button type="button" className="button accent" disabled={!picked.size} onClick={addPicked}><Icon name="plus" />{w('addSelected')}</button>{bulkMessage && <small role="status">{bulkMessage}</small>}</div>}
         </> : <div className="empty" data-testid={TID.emptyResults}><Icon name="search" /><h2>{t('emptyResults')}</h2><p>{w('searchHelp')}</p><StoreLink href={routes.search()} className="button">{w('catalog')}</StoreLink></div>}
         {result.pageCount > 1 && <nav className="pagination" aria-label={w('listing')}>
           <button type="button" className="button" disabled={result.page === 1} onClick={() => { update({ page: result.page - 1 }); document.getElementById('c05-main')?.scrollIntoView() }}>{w('previous')}</button>

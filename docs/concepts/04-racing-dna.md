@@ -46,6 +46,8 @@
 
 ## Pass 2 QA
 
+- Search uses a shorter bilingual placeholder that fits the tablet header.
+
 - Restored the standard horizontal gutter on empty cart and checkout states at all widths.
 - Stacked the populated cart and used the compact order-board layout at tablet widths to give delivery controls and order details room to read.
 - The sweep's seed query parameters do not populate this concept's cart or professional session; those states were also checked by adding a product and signing in through the interface.

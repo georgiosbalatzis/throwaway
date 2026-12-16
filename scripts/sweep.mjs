@@ -47,7 +47,11 @@ for (const w of widths) {
       const small = []
       if (matchMedia('(pointer: coarse)').matches) {
         for (const el of document.querySelectorAll('a, button, input, select, [role=button]')) {
-          const b = el.getBoundingClientRect(); const cs = getComputedStyle(el)
+          const cs = getComputedStyle(el)
+          let b = el.getBoundingClientRect()
+          if (b.width <= 2 || b.height <= 2) continue // visually hidden (e.g. styled file input)
+          const label = el.tagName === 'INPUT' ? (el.closest('label') ?? (el.id ? document.querySelector(`label[for="${el.id}"]`) : null)) : null
+          if (label) b = label.getBoundingClientRect() // the label is the effective target
           if (b.width > 0 && b.height > 0 && cs.visibility !== 'hidden' && (b.height < 24 || b.width < 24)) small.push(`${el.tagName.toLowerCase()}:${Math.round(b.width)}x${Math.round(b.height)}`)
         }
       }

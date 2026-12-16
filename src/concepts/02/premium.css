@@ -450,6 +450,7 @@
 
 @media (max-width: 599px) {
   .c02 .hero > img { object-position: 62% center; }
+  .c02 .kit-parts { flex-wrap: wrap; overflow: visible; }
   .c02 .kit-parts li { flex-basis: 110px; }
 }
 .c02 .account-rows > li > .money { margin-left: auto; }

@@ -73,7 +73,7 @@ export function SearchBox({ open, onClose, onDismiss }: { open: boolean; onClose
         ref={input} id={`${uid}-q`} type="text" name="q" data-testid={TID.searchInput} autoComplete="off" spellCheck={false}
         role="combobox" aria-expanded={expanded} aria-controls={expanded ? listId : undefined} aria-autocomplete="list"
         aria-activedescendant={expanded && active >= 0 ? `${uid}-o${active}` : undefined}
-        placeholder={t('searchPlaceholder')} value={query}
+        placeholder={locale === 'el' ? 'Κωδικός ή προϊόν' : 'Code or product'} value={query}
         onChange={(event) => { setQuery(event.target.value); setShowList(true); setActive(-1) }}
         onFocus={() => setShowList(true)}
         onKeyDown={(event) => {

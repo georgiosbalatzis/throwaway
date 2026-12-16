@@ -28,7 +28,7 @@ test.describe('journey D: gallery, compare, evaluate', () => {
     await expect(frames).toHaveCount(0)
   })
 
-  test('evaluate, export, reset, import', async ({ page }) => {
+  test('evaluate, export, reset, import', async ({ page }, testInfo) => {
     await navigate(page, '/evaluate/')
     await page.getByLabel('Όνομα αξιολογητή').fill('Μαρία')
     await page.getByRole('button', { name: 'Δημιουργία προφίλ' }).click()
@@ -47,7 +47,8 @@ test.describe('journey D: gallery, compare, evaluate', () => {
 
     await page.getByRole('tab', { name: /Εξαγωγή/ }).click()
     const [json] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Λήψη JSON/ }).click()])
-    const path = await json.path()
+    const path = testInfo.outputPath(json.suggestedFilename())
+    await json.saveAs(path) // works locally and over a remote browser connection
     expect(json.suggestedFilename()).toMatch(/\.json$/)
     const content = JSON.parse(await readFile(path, 'utf8'))
     expect(content.profiles[0].concepts['01'].ratings).toEqual({ 'first-impression': 8, logo: 6 })

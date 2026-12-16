@@ -49,3 +49,7 @@ Strong at repeat purchasing and precision lookups; visually restrained, so less 
 - Filters: facets with a single value render after multi-value facets; the count no longer wraps ("Περιορισμένο απόθεμα" fits at 1280 and 1440 via a wider sidebar and tighter gaps).
 - Mobile PDP: a sticky buy bar (price, VAT note, add to cart) appears below 740 px once the main add button scrolls out of view; the pro quick-order bar is hidden on PDPs so the two never stack.
 - No "combine with" section exists in this concept, so nothing to relabel. Sweep at 360-1920 px found no horizontal overflow and no touch targets under 44 px below 768 px.
+
+## Pass 2 QA
+
+- The selection bar appears only for selected rows and stays in the document flow.

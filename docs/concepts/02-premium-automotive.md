@@ -61,3 +61,7 @@ The imagery and typography establish a distinct storefront while preserving visi
 - Disabled controls, checkout progress, PDP feedback and low stock have distinct treatments. Concept copy was reviewed in Greek and English. The service kits pair actual kit contents. The PDP has no accessory or alternatives section.
 
 TypeScript and concept ESLint passed. The webpack export completed using locally cached copies of the storefront fonts after the sandbox denied access to Google Fonts. The sandbox also denied the localhost listener on port 3320 and the connection to the shared Chromium server. The desktop and mobile contract runs, responsive measurements and screenshot review are pending.
+
+## Pass 2 QA
+
+- Mobile kit contents wrap; kit and result counts use singular and plural forms.

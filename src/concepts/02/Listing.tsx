@@ -68,7 +68,7 @@ function ListingContent({ slug }: { slug?: string }) {
       {parent.children.map((entry) => <Link className="text-link" key={entry.id} href={routes.category(entry.slug)} aria-current={entry.id === slug ? 'page' : undefined}>{entry.name[locale]}</Link>)}
     </nav>}
     <div className="listing-tools">
-      <p data-testid={TID.resultsCount} data-count={result.total}>{formatNumber(result.total, locale)} {c('items')}</p>
+      <p data-testid={TID.resultsCount} data-count={result.total}>{formatNumber(result.total, locale)} {result.total === 1 ? (locale === 'el' ? 'προϊόν' : 'product') : c('items')}</p>
       <button type="button" className="button secondary" data-testid={TID.filterToggle} aria-haspopup="dialog" aria-expanded={Boolean(filterOpen)} onClick={() => {
         setFilterOpen(filterOpen ? null : window.matchMedia('(max-width: 760px)').matches ? 'modal' : 'panel')
       }}>

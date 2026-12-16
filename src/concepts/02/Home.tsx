@@ -60,7 +60,7 @@ export function Home() {
             return <article key={kit.title} className="kit">
               <div className="kit-head">
                 <h3>{c(kit.title)}</h3>
-                <p className="muted">{products.length} {c('kitParts')}</p>
+                <p className="muted">{products.length} {locale === 'el' ? (products.length === 1 ? 'υλικό' : 'υλικά') : (products.length === 1 ? 'item' : 'items')}</p>
               </div>
               <ul className="kit-parts">{products.map((product) => <li key={product.sku}>
                 <Link href={routes.product(product.slug)}>

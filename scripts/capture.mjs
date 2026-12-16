@@ -189,21 +189,43 @@ async function captureConcepts(browser) {
 async function captureTypeSample(page, id) {
   try {
     const box = await page.evaluate(() => {
+      const maxHeight = 220
       for (const heading of document.querySelectorAll('h1, h2')) {
         const rect = heading.getBoundingClientRect()
         const style = getComputedStyle(heading)
-        if (rect.width > 120 && rect.height > 20 && rect.top >= 0 && rect.top < innerHeight - 40 && style.visibility !== 'hidden' && style.opacity !== '0') {
-          return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+        if (!(rect.width > 120 && rect.height > 20 && rect.top >= 0 && rect.top < innerHeight - 40 && style.visibility !== 'hidden' && style.opacity !== '0')) continue
+        // Group the text's client rects into whole line boxes (glyph boxes include ascenders and descenders).
+        const range = document.createRange()
+        range.selectNodeContents(heading)
+        const lines = []
+        for (const r of range.getClientRects()) {
+          if (r.width < 1 || r.height < 1) continue
+          const line = lines.find((l) => Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top) > Math.min(l.bottom - l.top, r.height) * 0.5)
+          if (line) {
+            line.top = Math.min(line.top, r.top); line.bottom = Math.max(line.bottom, r.bottom)
+            line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right)
+          } else lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right })
         }
+        lines.sort((x, y) => x.top - y.top)
+        if (!lines.length) continue
+        // Keep as many whole lines as fit (never cut a line mid-glyph); always at least one.
+        let keep = 1
+        while (keep < lines.length && keep < 3 && lines[keep].bottom - lines[0].top <= maxHeight - 16) keep++
+        const used = lines.slice(0, keep)
+        const top = used[0].top
+        let bottom = used[keep - 1].bottom + 6
+        if (lines[keep]) bottom = Math.min(bottom, Math.max(used[keep - 1].bottom, (used[keep - 1].bottom + lines[keep].top) / 2))
+        const left = Math.min(...used.map((l) => l.left))
+        const right = Math.max(...used.map((l) => l.right))
+        return { x: left, y: top, width: right - left, height: bottom - top, viewport: innerWidth }
       }
       return null
     })
     if (!box) return record({ status: 'skipped', target: `${id}/type-sample`, note: 'no visible headline' })
     const pad = 16
-    const clip = {
-      x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad),
-      width: Math.min(900, box.width + pad * 2), height: Math.min(220, box.height + pad * 2),
-    }
+    const x = Math.max(0, box.x - pad)
+    const y = Math.max(0, box.y - pad)
+    const clip = { x, y, width: Math.min(box.viewport - x, box.width + pad * 2), height: box.height + (box.y - y) }
     const png = await page.screenshot({ clip })
     await toWebp(page, png, join(previews, `${id}-type.webp`), 90)
     record({ status: 'ok', target: `${id}/type-sample` })

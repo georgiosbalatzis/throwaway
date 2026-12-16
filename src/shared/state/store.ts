@@ -4,6 +4,7 @@ import type { Cart } from '../domain/cart'
 import type { Order, Quote } from '../domain/orders'
 import type { Country, VatMode, VehicleId } from '../domain/types'
 import { DEMO_PRO_ACCOUNT, type SavedList } from '../data/pro-account'
+import { applyPreviewSeed } from './preview-seed'
 
 interface DemoState {
   cart: Cart
@@ -80,6 +81,7 @@ export function createConceptStore(id: ConceptId) {
     const mode = preview === true || isPreview()
     if (mode === preview) return
     preview = mode
+    if (mode) applyPreviewSeed(id)
     publish(Object.fromEntries(slices.map((slice) => [slice, read(slice, mode)])) as unknown as DemoState)
   }
 

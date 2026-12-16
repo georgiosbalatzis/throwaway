@@ -11,15 +11,39 @@ export interface Concept {
   descriptionEn: string
 }
 
-const entries: [ConceptId, string, string, string][] = [
-  ['01', 'precision-engineering', 'Τεχνική Ακρίβεια', 'Precision Engineering'],
-  ['02', 'premium-automotive', 'Premium Αυτοκίνηση', 'Premium Automotive'],
-  ['03', 'automotive-marketplace', 'Αγορά Ανταλλακτικών', 'Automotive Marketplace'],
-  ['04', 'racing-dna', 'Αγωνιστικό DNA', 'Racing DNA'],
-  ['05', 'professional-supply-platform', 'Επαγγελματική Πλατφόρμα Προμηθειών', 'Professional Supply Platform'],
+export const CONCEPTS: Concept[] = [
+  {
+    id: '01', slug: 'precision-engineering',
+    name: { el: 'Τεχνική Ακρίβεια', en: 'Precision Engineering' },
+    palette: ['#101820', '#263746', '#FFB800', '#F4F5F6', '#4B5D6A'],
+    fonts: { display: 'Roboto Condensed', text: 'Inter' },
+    descriptionEl: 'Κατάλογος-εργαλείο για ακριβή αναζήτηση: αναζήτηση με κωδικό, πίνακες προϊόντων με τεχνικά στοιχεία και ισχυρή γρήγορη παραγγελία για συνεργεία.',
+    descriptionEn: 'A catalogue tool built for exact lookup: code-first search, ledger-style product tables and a strong quick-order workflow for workshops.',
+  },
+  {
+    id: '02', slug: 'premium-automotive',
+    name: { el: 'Premium Αυτοκίνηση', en: 'Premium Automotive' },
+    palette: ['#111315', '#25282C', '#C5A572', '#F7F6F3', '#E7E3DC'],
+    fonts: { display: 'Commissioner', text: 'Manrope' },
+    descriptionEl: 'Εκδοτική κομψότητα για ανταλλακτικά: πρώτα η φωτογραφία, μετά το όχημα και οι καθαρές τιμές, με ξεχωριστό περιβάλλον για συνεργεία.',
+    descriptionEn: 'Editorial elegance for parts: photography first, then the vehicle and clear prices, with a distinct environment for workshops.',
+  },
+  {
+    id: '03', slug: 'automotive-marketplace',
+    name: { el: 'Αγορά Ανταλλακτικών', en: 'Automotive Marketplace' },
+    palette: ['#102A43', '#0066CC', '#FF6B00', '#F5F7FA'],
+    fonts: { display: '', text: '' }, descriptionEl: '', descriptionEn: '',
+  },
+  {
+    id: '04', slug: 'racing-dna',
+    name: { el: 'Αγωνιστικό DNA', en: 'Racing DNA' },
+    palette: ['#111111', '#252525', '#E10600', '#F2F2F2', '#8A8A8A'],
+    fonts: { display: '', text: '' }, descriptionEl: '', descriptionEn: '',
+  },
+  {
+    id: '05', slug: 'professional-supply-platform',
+    name: { el: 'Επαγγελματική Πλατφόρμα Προμηθειών', en: 'Professional Supply Platform' },
+    palette: ['#103C37', '#176F61', '#D7F348', '#F6F8F5'],
+    fonts: { display: '', text: '' }, descriptionEl: '', descriptionEn: '',
+  },
 ]
-
-export const CONCEPTS: Concept[] = entries.map(([id, slug, el, en]) => ({
-  id, slug, name: { el, en }, palette: [], fonts: { display: '', text: '' },
-  descriptionEl: '', descriptionEn: '',
-}))

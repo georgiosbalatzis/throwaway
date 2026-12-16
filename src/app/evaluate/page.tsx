@@ -1,3 +1,5 @@
+import { EvaluatePage } from '@/lab/evaluate/Evaluate'
+
 export default function Page() {
-  return <main><h1>Αξιολόγηση πρωτοτύπων</h1></main>
+  return <EvaluatePage />
 }

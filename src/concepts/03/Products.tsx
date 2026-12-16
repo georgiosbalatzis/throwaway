@@ -136,7 +136,12 @@ export function Listing({ category }: { category?: Category }) {
   const [draft, setDraft] = useState<{ filters: Filters; volume: string; min: string; max: string } | null>(null)
   const [pendingFilters, setPendingFilters] = useState<{ query: string; filters: Filters } | null>(null)
   const queryString = query.toString()
-  useEffect(() => { setPendingFilters(null) }, [queryString])
+  // Drop the optimistic filter state whenever the URL query changes (React's "reset state on prop change" pattern).
+  const [pendingFor, setPendingFor] = useState(queryString)
+  if (pendingFor !== queryString) {
+    setPendingFor(queryString)
+    setPendingFilters(null)
+  }
   const [invalidPrice, setInvalidPrice] = useState(false)
   const filterToggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {

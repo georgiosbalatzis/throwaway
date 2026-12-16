@@ -1,0 +1,2 @@
+{"name": "research", "category": "research", "model_requested": "gpt-6.2-sol", "effort_requested": "medium", "model_used": "gpt-6.2-sol", "effort_used": "medium", "start": "2026-12-16T08:12:04Z", "duration_s": 264, "exit": 0, "tokens_reported": "98.534", "sandbox": "workspace-write"}
+{"name": "foundation", "category": "foundation", "model_requested": "gpt-6.2-sol", "effort_requested": "medium", "model_used": "gpt-6.2-sol", "effort_used": "medium", "start": "2026-12-16T08:12:03Z", "duration_s": 1106, "exit": 0, "tokens_reported": "135.483", "sandbox": "workspace-write"}

@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.worktrees/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+# raw image-generation originals (large); optimized copies live in public/images
+assets-src/
+# transient lighthouse runs
+artifacts/lighthouse/*.tmp*
+# raw worker transcripts (reports + metrics are kept)
+orchestration/runs/**/log.txt
+orchestration/runs/**/prompt.md

@@ -4,13 +4,15 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Tabs } from 'radix-ui'
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowRight, CarFront, ChevronDown, Grid2X2, Heart, House, MapPin, Menu, Search, ShoppingCart, Tag, Truck, UserRound, X } from 'lucide-react'
 import { BRAND } from '@/shared/config/brand'
 import { assetPath } from '@/shared/config/paths'
 import { CATEGORIES } from '@/shared/data/categories'
 import { CATALOG_BRANDS, PRODUCTS } from '@/shared/data/catalog'
+import { SHIPPING_METHODS } from '@/shared/data/shipping'
 import { VEHICLES, VEHICLE_APPLICATIONS } from '@/shared/data/vehicles'
+import { paymentMethods } from '@/shared/domain/checkout'
 import { suggest } from '@/shared/domain/search'
 import { useAuth, useCart, usePriceDisplay, usePricing, useVehicle, useWishlist } from '@/shared/state'
 import type { Product } from '@/shared/domain/types'
@@ -27,8 +29,9 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
   const [scope, setScope] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
+  const listbox = useRef<HTMLUListElement>(null)
   const { unitPrice, format } = usePricing()
-  const matches = open && query.trim().length > 1 ? suggest(query, 4) : null
+  const matches = query.trim().length > 1 ? suggest(query, 4) : null
   const listing = (value: string) => routes.search(value.trim()) + (scope ? '&category=' + encodeURIComponent(scope) : '')
   type Option = { name: string; note: string; href: string; product?: Product }
   const groups: { key: string; label: string; items: Option[] }[] = matches ? [
@@ -39,6 +42,15 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
   ].filter((group) => group.items.length > 0) : []
   const options = groups.flatMap((group) => group.items)
   const expanded = open && options.length > 0
+  useEffect(() => {
+    const list = listbox.current
+    const option = expanded && active >= 0 ? document.getElementById(id + active) : null
+    if (!list || !option) return
+    const bounds = list.getBoundingClientRect()
+    const row = option.getBoundingClientRect()
+    if (row.top < bounds.top) list.scrollTop += row.top - bounds.top
+    else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom
+  }, [active, expanded, id])
   function navigate(href: string) {
     setOpen(false)
     setActive(-1)
@@ -49,20 +61,17 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
     navigate(expanded && active >= 0 ? options[active].href : listing(query))
   }
   function keydown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Escape' && open) {
+    if (event.key === 'Escape' && expanded) {
       event.stopPropagation()
       setOpen(false)
       setActive(-1)
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (options.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault()
       setOpen(true)
-      if (options.length) {
-        const direction = event.key === 'ArrowDown' ? 1 : -1
-        const next = active < 0 && direction < 0 ? options.length - 1 : (active + direction + options.length) % options.length
-        setActive(next)
-        document.getElementById(id + next)?.scrollIntoView({ block: 'nearest' })
-      }
+      const direction = event.key === 'ArrowDown' ? 1 : -1
+      const next = active < 0 && direction < 0 ? options.length - 1 : (active + direction + options.length) % options.length
+      setActive(next)
     }
   }
   return <form className="searchbox" role="search" aria-label={primary ? c('catalog') : c('find')} onSubmit={submit}
@@ -73,16 +82,16 @@ export function SearchBox({ primary = false }: { primary?: boolean }) {
     </select>}
     <input id={primary ? 'c03-search' : undefined} type="text" role="combobox" aria-label={c('placeholder')} aria-autocomplete="list"
       aria-expanded={expanded} aria-controls={expanded ? id : undefined} aria-activedescendant={expanded && active >= 0 ? id + active : undefined}
-      autoComplete="off" placeholder={c('placeholder')} value={query} data-testid={primary ? TID.searchInput : undefined}
+      name="q" spellCheck={false} autoComplete="off" placeholder={c('placeholder')} value={query} data-testid={primary ? TID.searchInput : undefined}
       onFocus={() => setOpen(true)} onKeyDown={keydown}
       onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(-1) }} />
     <button className="btn primary" type="submit" aria-label={c('search')}><Search size={20} aria-hidden />{!primary && <span>{c('search')}</span>}</button>
-    {expanded && <ul className="suggestions" id={id} role="listbox" aria-label={c('search')} data-testid={primary ? TID.searchSuggestions : undefined}>
+    {expanded && <ul ref={listbox} className="suggestions" id={id} role="listbox" aria-label={c('search')} data-testid={primary ? TID.searchSuggestions : undefined}>
       {(() => {
         let index = -1
         return groups.map((group) => <li key={group.key} role="presentation" className="sg-group">
-          <span className="sg-label" aria-hidden>{group.label}</span>
-          <ul role="presentation">{group.items.map((option) => {
+          <span className="sg-label" id={id + group.key} aria-hidden>{group.label}</span>
+          <ul role="group" aria-labelledby={id + group.key}>{group.items.map((option) => {
             index += 1
             const position = index
             const { product } = option
@@ -133,15 +142,14 @@ export function VehiclePicker({ onApply }: { onApply?: () => void }) {
   </form>
 }
 
-function CategoryMenu({ mobile, open, onClose }: { mobile: boolean; open: boolean; onClose: () => void }) {
+function CategoryMenu({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   const { c, locale, t } = useCopy()
   const { unitPrice, format } = usePricing()
   const [category, setCategory] = useState(CATEGORIES[0])
-  if (!open) return null
   const inCategory = PRODUCTS.filter((item) => item.categoryId === category.id)
   const featured = inCategory.filter((item) => item.isCurated).slice(0, 2)
   const brands = [...new Set(inCategory.map((item) => item.brand))].sort().slice(0, 5)
-  return <div id={mobile ? 'c03-mobile-menu' : 'c03-mega'} className={mobile ? 'mobile-menu' : 'mega'} data-testid={mobile ? TID.mobileMenu : undefined}>
+  return <div className={mobile ? 'mobile-menu' : 'mega'} data-testid={mobile ? TID.mobileMenu : undefined}>
     <div className="mega-index">
       {CATEGORIES.map((item) => <button key={item.id} aria-pressed={item.id === category.id} onClick={() => setCategory(item)}>{item.name[locale]}<ChevronDown size={16} aria-hidden /></button>)}
     </div>
@@ -163,7 +171,7 @@ function CategoryMenu({ mobile, open, onClose }: { mobile: boolean; open: boolea
   </div>
 }
 
-function Header() {
+function Header({ pathname }: { pathname: string }) {
   const { c, t, locale, setLocale } = useCopy()
   const { count, items } = useCart()
   const { products } = useWishlist()
@@ -176,15 +184,15 @@ function Header() {
   const [menu, setMenu] = useState<'desktop' | 'mobile' | null>(null)
   const desktopToggle = useRef<HTMLButtonElement>(null)
   const mobileToggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const compact = window.matchMedia('(max-width: 660px)')
+    const onResize = () => setMenu(null)
+    compact.addEventListener('change', onResize)
+    return () => compact.removeEventListener('change', onResize)
+  }, [])
   function closeMenu() { setMenu(null) }
   return <>
-    <header onKeyDown={(event) => {
-      if (event.key === 'Escape' && menu) {
-        closeMenu()
-        const toggle = menu === 'desktop' ? desktopToggle : mobileToggle
-        toggle.current?.focus()
-      }
-    }}>
+    <header>
       <div className="promo"><div className="wrap promo-inner">
         <span><Truck size={16} aria-hidden /> {c('shippingStrip')}</span>
         <span className="promo-pickup"><MapPin size={16} aria-hidden /> {c('pickup')}</span>
@@ -205,7 +213,7 @@ function Header() {
           </Link>
         </div>
       </div></div>
-      <div className="catalog-nav"><div className="wrap nav-inner">
+      <div className="catalog-nav"><div className="wrap nav-inner" id="c03-nav">
         <button className="btn menu-main" ref={desktopToggle} onClick={() => setMenu(menu === 'desktop' ? null : 'desktop')}
           aria-controls={menu === 'desktop' ? 'c03-mega' : undefined} aria-expanded={menu === 'desktop'}><Menu size={19} aria-hidden />{c('allCategories')}<ChevronDown size={16} aria-hidden /></button>
         <div className="nav-links">{[CATEGORIES[0], CATEGORIES[3], CATEGORIES[4], CATEGORIES[5]].map((item) => <Link key={item.id} href={routes.category(item.slug)} onClick={closeMenu}>{item.name[locale]}</Link>)}</div>
@@ -216,19 +224,23 @@ function Header() {
           {current && <button className="icon-btn" aria-label={c('clear') + ' · ' + c('vehicle')} data-testid={TID.vehicleClear} onClick={clearVehicle}><X size={15} aria-hidden /></button>}
         </div>
         <button className="btn vat" data-testid={TID.vatToggle} data-mode={vatMode} onClick={toggleVatMode}>{t(vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</button>
-        <CategoryMenu mobile={false} open={menu === 'desktop'} onClose={closeMenu} />
       </div></div>
       {isPro && <div className="probar"><div className="wrap"><span><UserRound size={17} aria-hidden /> {c('trade')}</span><Link href={routes.account}>{c('account')}</Link><Link href={routes.quickOrder} data-testid={TID.quickOrderLink}>{t('quickOrder')} <ArrowRight size={16} aria-hidden /></Link></div></div>}
       <nav className="bottom-nav" aria-label={c('catalog')}>
-        <Link href={routes.home} onClick={closeMenu}><House size={21} aria-hidden />{c('home')}</Link>
+        <Link href={routes.home} aria-current={pathname === routes.home ? 'page' : undefined} onClick={closeMenu}><House size={21} aria-hidden />{c('home')}</Link>
         <button ref={mobileToggle} data-testid={TID.mobileMenuToggle} aria-expanded={menu === 'mobile'} aria-controls={menu === 'mobile' ? 'c03-mobile-menu' : undefined}
           onClick={() => setMenu(menu === 'mobile' ? null : 'mobile')}><Grid2X2 size={21} aria-hidden />{c('categories')}</button>
         <button data-testid={TID.searchToggle} onClick={() => { closeMenu(); document.getElementById('c03-search')?.focus() }}><Search size={21} aria-hidden />{c('search')}</button>
-        <Link href={routes.cart} onClick={closeMenu}><ShoppingCart size={21} aria-hidden />{t('cart')}</Link>
-        <Link href={routes.account} onClick={closeMenu}><UserRound size={21} aria-hidden />{c('account')}</Link>
+        <Link href={routes.cart} aria-current={pathname === routes.cart ? 'page' : undefined} onClick={closeMenu}><ShoppingCart size={21} aria-hidden />{t('cart')}</Link>
+        <Link href={routes.account} aria-current={pathname === routes.account ? 'page' : undefined} onClick={closeMenu}><UserRound size={21} aria-hidden />{c('account')}</Link>
       </nav>
-      <CategoryMenu mobile open={menu === 'mobile'} onClose={closeMenu} />
     </header>
+    <Modal open={menu === 'desktop'} onOpenChange={closeMenu} title={c('allCategories')} id="c03-mega" className="mega-dialog" containerId="c03-nav" returnFocus={desktopToggle}>
+      <CategoryMenu mobile={false} onClose={closeMenu} />
+    </Modal>
+    <Modal open={menu === 'mobile'} onOpenChange={closeMenu} title={c('allCategories')} id="c03-mobile-menu" className="mobile-menu-dialog" returnFocus={mobileToggle}>
+      <CategoryMenu mobile onClose={closeMenu} />
+    </Modal>
     <Modal open={vehicleOpen} onOpenChange={setVehicleOpen} title={c('vehicle')}>
       <VehiclePicker onApply={() => setVehicleOpen(false)} />
       {current && <Link className="btn" href={routes.search() + '&vehicle=' + encodeURIComponent(current.engineId)} onClick={() => setVehicleOpen(false)}>{c('vehicleResults')} <ArrowRight size={17} aria-hidden /></Link>}
@@ -251,7 +263,7 @@ export function Store({ children }: { children: ReactNode }) {
   const { c } = useCopy()
   return <NoticeProvider><CompareProvider>
     <a className="skip" href="#c03-main">{c('skip')}</a>
-    <Header key={pathname} />
+    <Header key={pathname} pathname={pathname.endsWith('/') ? pathname : pathname + '/'} />
     <main id="c03-main" tabIndex={-1}>{children}</main>
     <Footer />
     <div className="lab-slot"><LabBar /></div>
@@ -260,10 +272,12 @@ export function Store({ children }: { children: ReactNode }) {
 
 const sellerTabs = [CATEGORIES[3], CATEGORIES[4], CATEGORIES[5]]
 const categoryTiles = [CATEGORIES[0], ...CATEGORIES[3].children!, CATEGORIES[4], CATEGORIES[1], CATEGORIES[5], ...CATEGORIES[2].children!, CATEGORIES[6]]
+const courier = SHIPPING_METHODS.filter((method) => method.id === 'courier-gr' || method.id === 'courier-cy')
 
 export function Home() {
   const { c, t, locale } = useCopy()
   const { vehicleId } = useVehicle()
+  const { audience } = useAuth()
   const { unitPrice } = usePricing()
   const value = PRODUCTS.filter((item) => item.categoryId === 'engine-oils' && volumeOf(item) && item.isCurated && item.stock.status !== 'out_of_stock')
     .sort((a, b) => unitPrice(a) / volumeOf(a) - unitPrice(b) / volumeOf(b)).slice(0, 6)
@@ -314,9 +328,12 @@ export function Home() {
       </section>
       <section className="brand-section"><h2>{c('brands')}</h2><p className="brand-line">{CATALOG_BRANDS.map((brand) => <Link key={brand} href={routes.search(brand)}>{brand}</Link>)}</p></section>
       <div className="service-strip surface">
-        <div><Truck size={23} aria-hidden /><div><strong>{c('dispatch')}</strong><p>{c('dispatchIntro')}</p></div></div>
-        <div><ShoppingCart size={23} aria-hidden /><div><strong>{c('payment')}</strong><p>{t('simulated')}</p></div></div>
-        <div><MapPin size={23} aria-hidden /><div><strong>{c('returns')}</strong><p>{c('returnsInfo')}</p></div></div>
+        <div><Truck size={23} aria-hidden /><div><strong>{c('dispatch')}</strong>
+          {courier.map((method) => <p key={method.id}>{c(method.id === 'courier-gr' ? 'gr' : 'cy')} · {method.estimate[locale]}</p>)}
+          <p>{c('pickup')}</p>
+        </div></div>
+        <div><ShoppingCart size={23} aria-hidden /><div><strong>{c('payment')}</strong><p>{paymentMethods(audience).map((method) => method.label[locale]).join(' · ')}</p></div></div>
+        <div><MapPin size={23} aria-hidden /><div><strong>{c('returns')}</strong><p>{c('returnsInfo')}</p><Link className="text-button" href={routes.contact}>{t('contact')}</Link></div></div>
       </div>
       <section className="help"><div><h2>{c('help')}</h2><p>{c('helpIntro')}</p></div><Link className="btn primary" href={routes.contact}>{t('contact')}<ArrowRight size={17} aria-hidden /></Link></section>
     </div>

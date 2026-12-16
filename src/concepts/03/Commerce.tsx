@@ -51,7 +51,7 @@ function Delivery({ shipping }: { shipping: Shipping }) {
   </section>
 }
 
-function Summary({ shipping, checkout = false }: { shipping: Shipping; checkout?: boolean }) {
+function Summary({ shipping, checkout = false, placing = false }: { shipping: Shipping; checkout?: boolean; placing?: boolean }) {
   const { c, t } = useCopy()
   const { items } = useCart()
   const { format, totals, context } = usePricing()
@@ -73,7 +73,9 @@ function Summary({ shipping, checkout = false }: { shipping: Shipping; checkout?
       <div className="payable"><dt>{c('payable')}</dt><dd data-testid={TID.cartTotal} data-cents={total.totalCents}>{format(total.totalCents)}</dd></div>
     </dl>
     {checkout
-      ? <button className="btn primary" type="submit" form="c03-checkout" data-testid={TID.checkoutSubmit}>{c('placeOrder')} <ArrowRight size={17} aria-hidden /></button>
+      ? <button className="btn primary" type="submit" form="c03-checkout" data-testid={TID.checkoutSubmit} disabled={placing} aria-busy={placing}>
+        {c(placing ? 'placingOrder' : 'placeOrder')} {!placing && <ArrowRight size={17} aria-hidden />}
+      </button>
       : <Link className="btn primary" href={routes.checkout + '?' + params} data-testid={TID.cartCheckout}>{t('checkout')} <ArrowRight size={17} aria-hidden /></Link>}
   </aside>
 }
@@ -90,7 +92,7 @@ export function Cart() {
         {items.map(({ product, sku, qty }) => {
           const line = linePrice(product, qty)
           return <article className="cart-line" key={sku} data-testid={TID.cartLine} data-sku={sku} data-cents={line.displayedCents}>
-            <Link href={productUrl(product)} aria-hidden tabIndex={-1}><Image src={product.images[0]} alt="" width={92} height={92} sizes="92px" /></Link>
+            <Image className="line-image" src={product.images[0]} alt="" width={92} height={92} sizes="92px" />
             <div className="line-title"><Link href={productUrl(product)}>{product.title[locale]}</Link><small>{sku} · {format(line.unitCents)} / {t('unit')}</small><Stock product={product} /></div>
             <Quantity qty={qty} max={maxQuantity(product)} onChange={(value) => setQty(sku, value)} />
             <strong className="price">{format(line.displayedCents)}</strong>
@@ -118,6 +120,7 @@ export function Checkout() {
   const shipping = useShipping({ method: params.get('delivery'), pieria: params.get('pieria') === '1' })
   const [submitted, setSubmitted] = useState(false)
   const [orderError, setOrderError] = useState(false)
+  const [placing, setPlacing] = useState(false)
   const errorSummary = useRef<HTMLDivElement>(null)
   const inFlight = useRef(false)
   const details = { ...draft, country: shipping.country }
@@ -125,9 +128,12 @@ export function Checkout() {
   const hasErrors = Object.keys(errors).length > 0 || orderError
 
   function sample() {
+    const greek = locale === 'el'
     updateDraft({
-      firstName: 'Demo', lastName: 'Sample', email: 'demo@example.test', phone: shipping.country === 'GR' ? '2351000000' : '22000000',
-      address: 'Οδός Δείγματος 1', city: shipping.country === 'GR' ? 'Κατερίνη' : 'Λευκωσία',
+      firstName: greek ? 'Όνομα' : 'Demo', lastName: greek ? 'Δείγματος' : 'Sample',
+      email: 'demo@example.test', phone: shipping.country === 'GR' ? '2351000000' : '22000000',
+      address: greek ? 'Οδός Δείγματος 1' : '1 Sample Street',
+      city: shipping.country === 'GR' ? (greek ? 'Κατερίνη' : 'Katerini') : (greek ? 'Λευκωσία' : 'Nicosia'),
       postalCode: shipping.country === 'GR' ? '60100' : '1010', ...(draft.invoice ? { vatNumber: '000000000' } : {}),
     })
   }
@@ -144,11 +150,13 @@ export function Checkout() {
       return
     }
     inFlight.current = true
+    setPlacing(true)
     try {
       const order = placeOrder({ methodId: shipping.methodId, isPieria: shipping.pieria })
       router.push(routes.order(order.id))
     } catch {
       inFlight.current = false
+      setPlacing(false)
       setOrderError(true)
       focusErrors()
     }
@@ -185,7 +193,7 @@ export function Checkout() {
             </select>
           </label>
         </section>
-      </form><Summary shipping={shipping} checkout />
+      </form><Summary shipping={shipping} checkout placing={placing} />
     </div> : <Empty title={t('emptyCart')} testId={TID.cartEmpty} />}
   </div>
 }

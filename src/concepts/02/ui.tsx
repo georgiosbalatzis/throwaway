@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownRight, Minus, Plus, X } from 'lucide-react'
+import { Minus, Plus, X } from 'lucide-react'
 import { assetPath } from '@/shared/config/paths'
 import { usePriceDisplay, usePricing } from '@/shared/state'
 import { TID, conceptRoutes } from '@/shared/testing/contract'
@@ -24,7 +24,7 @@ export function Page({ title, children, className = '' }: { title: string; child
 }
 
 export function ActionLink({ href, children, testId }: { href: string; children: ReactNode; testId?: string }) {
-  return <Link className="button primary" href={href} data-testid={testId}>{children}<span className="button-icon"><ArrowDownRight aria-hidden="true" size={16} strokeWidth={1.5} /></span></Link>
+  return <Link className="button primary" href={href} data-testid={testId}>{children}</Link>
 }
 
 export function Modal({ title, onClose, children, className = '', testId, nonModal = false }: {
@@ -76,7 +76,7 @@ export function Price({ cents, testId }: { cents: number; testId?: string }) {
 }
 
 export function ProductCard({ product, favorite = false, children }: { product: Product; favorite?: boolean; children?: ReactNode }) {
-  const { locale } = useCopy()
+  const { locale, t } = useCopy()
   const pricing = usePricing()
   return (
     <article className="product-card" data-testid={favorite ? TID.favoriteItem : TID.productCard} data-sku={product.sku}>
@@ -86,7 +86,10 @@ export function ProductCard({ product, favorite = false, children }: { product: 
         </div>
         <p className="product-brand">{product.brand}</p>
         <h3>{product.title[locale]}</h3>
-        <Price cents={pricing.unitPrice(product)} />
+        <p className="price-line">
+          <Price cents={pricing.unitPrice(product)} />
+          <small>{product.packaging[locale]} · {t(pricing.context.vatMode === 'incl' ? 'vatIncl' : 'vatExcl')}</small>
+        </p>
       </Link>
       {children}
     </article>

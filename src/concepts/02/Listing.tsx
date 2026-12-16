@@ -79,6 +79,23 @@ function ListingContent({ slug }: { slug?: string }) {
         }}>{SORTS.map((sort) => <option key={sort} value={sort}>{c(sort)}</option>)}</select>
       </label>
     </div>
+    <div className="facet-row">
+      {options.viscosity.length > 0 && <div className="chip-group" role="group" aria-label={c('viscosityRow')}>
+        <span>{c('viscosityRow')}</span>
+        {options.viscosity.slice(0, 6).map(({ value, count }) => {
+          const on = listing.filters.viscosity?.includes(value) ?? false
+          return <button key={value} type="button" className="chip" aria-pressed={on}
+            onClick={() => update({ filters: (on ? removeFilter : addFilter)(listing.filters, 'viscosity', value) })}>{value} <small>{count}</small></button>
+        })}
+      </div>}
+      {(() => {
+        const stock = options.availability.find(({ value }) => value === 'in_stock')
+        if (!stock) return null
+        const on = listing.filters.availability?.includes('in_stock') ?? false
+        return <button type="button" className="chip" aria-pressed={on}
+          onClick={() => update({ filters: (on ? removeFilter : addFilter)(listing.filters, 'availability', 'in_stock') })}>{c('inStockOnly')} <small>{stock.count}</small></button>
+      })()}
+    </div>
     {active.length > 0 && <div className="active-filters">
       {active.map(({ facet, value }) => <button key={`${facet}-${value}`} className="button secondary" type="button"
         data-testid={TID.activeFilter} data-facet={facet} data-value={value} onClick={() => update({ filters: removeFilter(listing.filters, facet, value) })}>

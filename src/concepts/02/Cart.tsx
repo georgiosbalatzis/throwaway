@@ -67,11 +67,13 @@ export function Cart() {
               <Price cents={amount} />
             </article>
           })}
+          <section className="delivery-section">
+            <CountrySelect />
+            <ShippingControls />
+          </section>
         </div>
         <aside className="summary">
           <h2>{c('summary')}</h2>
-          <CountrySelect />
-          <ShippingControls />
           <Totals />
           <ActionLink href={routes.checkout} testId={TID.cartCheckout}>{t('checkout')}</ActionLink>
         </aside>

@@ -1,16 +1,17 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Heart, Menu, Search, ShoppingBag, UserRound } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { BRAND } from '@/shared/config/brand'
 import { CATEGORIES } from '@/shared/data/categories'
 import { suggest } from '@/shared/domain/search'
-import { useAuth, useCart } from '@/shared/state'
+import { useAuth, useCart, usePricing } from '@/shared/state'
 import { TID } from '@/shared/testing/contract'
 import { useCopy } from './copy'
-import { Modal, Photo, routes, VatToggle } from './ui'
+import { Modal, Photo, Price, routes, VatToggle } from './ui'
 
 function Wordmark() {
   return <span className="wordmark">
@@ -47,12 +48,13 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
   const [dismissed, setDismissed] = useState(false)
+  const pricing = usePricing()
   const matches = query.trim() ? suggest(query, 4) : null
   const options = matches ? [
-    ...matches.products.map((product) => ({ label: product.title[locale], detail: product.sku, url: routes.product(product.slug) })),
-    ...matches.categories.map((category) => ({ label: category.name[locale], detail: c('category'), url: routes.category(category.slug) })),
-    ...matches.brands.map((brand) => ({ label: brand, detail: c('brand'), url: routes.search(brand) })),
-    ...matches.hints.map(({ query }) => ({ label: query, detail: t('searchByCode'), url: routes.search(query) })),
+    ...matches.products.map((product) => ({ kind: 'product' as const, product, label: product.title[locale], detail: product.sku, url: routes.product(product.slug) })),
+    ...matches.categories.map((category) => ({ kind: 'category' as const, product: undefined, label: category.name[locale], detail: c('category'), url: routes.category(category.slug) })),
+    ...matches.brands.map((brand) => ({ kind: 'brand' as const, product: undefined, label: brand, detail: c('brand'), url: routes.search(brand) })),
+    ...matches.hints.map(({ query }) => ({ kind: 'code' as const, product: undefined, label: query, detail: t('searchByCode'), url: routes.search(query) })),
   ] : []
   const open = !dismissed && options.length > 0
   function go(url = routes.search(query.trim())) {
@@ -90,11 +92,20 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
         <button type="submit" className="icon" aria-label={c('searchAll')}><Search aria-hidden="true" strokeWidth={1.5} /></button>
       </div>
       {open && <ul id="c02-options" role="listbox" aria-label={c('suggestions')} data-testid={TID.searchSuggestions}>
-        {options.map((option, index) => <li key={`${option.url}-${index}`} id={`c02-option-${index}`} role="option"
-          aria-selected={active === index} data-testid={TID.searchSuggestion} onMouseDown={(event) => event.preventDefault()}
-          onMouseEnter={() => setActive(index)} onClick={() => go(option.url)}>
-          <span>{option.label}</span><small>{option.detail}</small>
-        </li>)}
+        {options.map((option, index) => {
+          const heading = option.kind !== options[index - 1]?.kind && option.kind !== 'code'
+            ? { product: c('products'), category: c('categories'), brand: c('brands') }[option.kind] : null
+          return <Fragment key={`${option.url}-${index}`}>
+            {heading && <li role="presentation" className="suggest-heading">{heading}</li>}
+            <li id={`c02-option-${index}`} role="option" className={`suggest-${option.kind}`}
+              aria-selected={active === index} data-testid={TID.searchSuggestion} onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActive(index)} onClick={() => go(option.url)}>
+              {option.product && <span className="plate suggest-thumb"><Image src={option.product.images[0]} alt="" fill sizes="64px" /></span>}
+              <span className="suggest-label">{option.label}</span>
+              {option.product ? <span className="suggest-meta"><small>{option.detail}</small><Price cents={pricing.unitPrice(option.product)} /></span> : option.kind === 'code' && <small>{option.detail}</small>}
+            </li>
+          </Fragment>
+        })}
       </ul>}
       <button className="button primary" type="submit" onClick={(event) => { event.preventDefault(); go() }}>{c('searchAll')}</button>
     </form>
